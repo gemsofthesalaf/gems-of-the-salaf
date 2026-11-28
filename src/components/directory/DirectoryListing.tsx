@@ -3,15 +3,21 @@ import { redirect } from 'next/navigation'
 import { ArrowRight, Search } from 'lucide-react'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
 import { Pagination } from '@/components/common/Pagination'
-import { getDirectory } from '@/data/public'
+import { getDirectory } from '@/data/cached'
 
 type DirectoryKind = 'scholars' | 'categories' | 'sources' | 'translators'
 
 const singular: Record<DirectoryKind, string> = {
   scholars: 'scholar',
-  categories: 'category',
+  categories: 'topic',
   sources: 'source',
   translators: 'translator',
+}
+const plural: Record<DirectoryKind, string> = {
+  scholars: 'scholars',
+  categories: 'topics',
+  sources: 'sources',
+  translators: 'translators',
 }
 
 export async function DirectoryListing({
@@ -40,25 +46,27 @@ export async function DirectoryListing({
   }
 
   return (
-    <div className="page-shell directory-page">
+    <div className="page-shell">
       <header className="page-header">
-        <span className="page-kicker">Archive directory</span>
+        <span className="page-kicker">Browse</span>
         <h1>{title}</h1>
         <p>{description}</p>
       </header>
       <form method="get" action={`/${kind}`} className="directory-search" role="search">
-        <label htmlFor={`${kind}-search`} className="sr-only">Search {kind}</label>
-        <Search aria-hidden="true" />
-        <input id={`${kind}-search`} type="search" name="q" maxLength={160} defaultValue={query} placeholder={`Search ${kind}…`} />
-        <button type="submit">Search</button>
-        {query ? <Link href={`/${kind}`}>Clear</Link> : null}
+        <label htmlFor={`${kind}-search`} className="sr-only">Search {plural[kind]}</label>
+        <div className="search-input-wrap">
+          <Search aria-hidden="true" />
+          <input id={`${kind}-search`} type="search" name="q" maxLength={160} defaultValue={query} placeholder={`Search ${plural[kind]}…`} />
+        </div>
+        <button type="submit" className="btn btn-primary">Search</button>
+        {query ? <Link href={`/${kind}`} className="btn btn-ghost">Clear</Link> : null}
       </form>
 
       {!result.ok ? <DataUnavailable message={result.message} /> : (
         <section aria-labelledby={`${kind}-results`}>
           <div className="results-heading-row">
-            <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? singular[kind] : kind}</span><h2 id={`${kind}-results`}>{query ? 'Search results' : `All ${kind}`}</h2></div>
-            {result.data.total > 0 ? <p>Page {page} of {result.data.totalPages}</p> : null}
+            <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? singular[kind] : plural[kind]}</span><h2 id={`${kind}-results`}>{query ? <>Results for “{query}”</> : `All ${plural[kind]}`}</h2></div>
+            {result.data.totalPages > 1 ? <p>Page {page} of {result.data.totalPages}</p> : null}
           </div>
           {result.data.items.length ? (
             <div className="directory-grid">
@@ -70,11 +78,11 @@ export async function DirectoryListing({
                     {item.secondary ? <p className="directory-secondary">{item.secondary}</p> : null}
                   </div>
                   {item.description ? <p className="directory-description">{item.description}</p> : null}
-                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'quote' : 'quotes'}</span><span>Open {singular[kind]} <ArrowRight aria-hidden="true" /></span></footer>
+                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'quote' : 'quotes'}</span><span>Read <ArrowRight aria-hidden="true" /></span></footer>
                 </Link>
               ))}
             </div>
-          ) : <EmptyState title={`No ${kind} found`} description={query ? 'Try a shorter or different search.' : `No ${kind} have been added yet.`} clearHref={`/${kind}`} />}
+          ) : <EmptyState title={`No ${plural[kind]} found`} description={query ? 'Try a shorter or different search.' : `No ${plural[kind]} have been added yet.`} clearHref={query ? `/${kind}` : undefined} />}
           <Pagination pathname={`/${kind}`} params={{ q: query || undefined }} page={page} totalPages={result.data.totalPages} />
         </section>
       )}

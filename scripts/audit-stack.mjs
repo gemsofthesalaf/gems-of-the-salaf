@@ -9,6 +9,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import bcrypt from 'bcrypt'
 import { auditSecret } from './audit-env.mjs'
+import { sampleSeedSql } from './harness-seed.mjs'
 
 const db = new PGlite({ extensions: { pg_trgm, unaccent } })
 await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
@@ -17,16 +18,7 @@ await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_
 for (const file of readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort())
   await db.exec(readFileSync(resolve('supabase/migrations',file),'utf8'))
 await db.query("INSERT INTO admins(email,password_hash) VALUES($1,$2)", ['audit@example.test', await bcrypt.hash('LocalAudit-Password-Only!',12)])
-await db.exec(`INSERT INTO scholars(slug,english_name,arabic_name) VALUES('audit-scholar','SYNTHETIC TEST Scholar','اسم اختباري');
-  INSERT INTO sources(slug,title) VALUES('audit-source','SYNTHETIC TEST Source');
-  INSERT INTO categories(slug,name) VALUES('audit-category','SYNTHETIC TEST Category');
-  INSERT INTO translators(slug,name) VALUES('audit-translator','SYNTHETIC TEST Translator');
-  INSERT INTO tags(slug,name) VALUES('audit-tag','SYNTHETIC TEST Tag');
-  INSERT INTO quotes(slug,english_text,arabic_text,scholar_id,source_id,translator_id,status,published_at,admin_notes)
-    SELECT 'audit-quote-'||n,'SYNTHETIC TEST CONTENT '||n,'نص اختباري فقط '||n,s.id,so.id,tr.id,'published',now(),'PRIVATE AUDIT NOTE'
-    FROM generate_series(1,25) n CROSS JOIN scholars s CROSS JOIN sources so CROSS JOIN translators tr;
-  INSERT INTO quote_categories SELECT q.id,c.id FROM quotes q CROSS JOIN categories c;
-  INSERT INTO quote_tags SELECT q.id,t.id FROM quotes q CROSS JOIN tags t;`)
+await db.exec(sampleSeedSql())
 
 const wire = new PGLiteSocketServer({ db, host:'127.0.0.1',port:55432 })
 await wire.start()
@@ -51,4 +43,4 @@ const gateway = createServer((req,res) => {
 gateway.listen(55434,'127.0.0.1')
 async function close() { gateway.close(); api.kill(); await wire.stop(); await db.close(); process.exit() }
 process.on('SIGINT',close); process.on('SIGTERM',close)
-console.log('Isolated audit database/API started; all records are synthetic and in memory.')
+console.log('Isolated audit database/API started; all records are placeholder samples held in memory.')

@@ -241,6 +241,6 @@ describe('public quote boundary', () => {
 
   it('returns a generic failure if client construction fails', async () => {
     vi.mocked(createPublicClient).mockImplementation(() => { throw new Error('private configuration detail') })
-    expect(await getPublishedQuoteCount()).toEqual({ ok: false, message: 'The archive database is temporarily unavailable. Please try again shortly.' })
+    expect(await getPublishedQuoteCount()).toEqual({ ok: false, message: 'The quotes could not be loaded. Please try again in a moment.' })
   })
 })

@@ -1,6 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { ARCHIVE_CACHE_TAG } from '@/lib/cache-tags'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/authz'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -60,6 +61,7 @@ export async function mergeTagsAction(sourceIdInput: unknown, targetIdInput: unk
 function label(kind: TaxonomyKind) { return kind[0].toUpperCase() + kind.slice(1) }
 function revalidateTaxonomy(kind: TaxonomyKind) {
   const segment = kind === 'category' ? 'categories' : `${kind}s`
+  revalidateTag(ARCHIVE_CACHE_TAG, { expire: 0 })
   revalidatePath('/', 'layout')
   for (const path of ['/', '/quotes', `/${segment}`, `/admin/${segment}`, '/sitemap.xml', '/sitemaps']) revalidatePath(path)
 }

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
 import { Pagination } from '@/components/common/Pagination'
-import { searchQuotes } from '@/data/public'
+import { searchQuotes } from '@/data/cached'
 import type { QuoteSearchParams } from '@/lib/validation'
 
 export async function EntityQuoteCollection({
@@ -32,7 +32,7 @@ export async function EntityQuoteCollection({
       </div>
       {result.data.items.length ? (
         <div className="quote-list">{result.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} />)}</div>
-      ) : <EmptyState title="No published quotes yet" description="There are no published quotations linked to this record." />}
+      ) : <EmptyState title="No quotes yet" description="No quotes have been added here yet." />}
       <Pagination pathname={pathname} params={{}} page={page} totalPages={result.data.totalPages} />
     </section>
   )

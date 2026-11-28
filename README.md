@@ -75,3 +75,16 @@ npm start
 ## Deployment
 
 Deploy the Next.js application to Netlify (or another compatible Node host), configure the production environment variables, apply all migrations to the production Supabase project, and verify the custom domain. Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to `https://gemsofthesalaf.com`; set the Supabase URL and keys from the new Supabase project. Keep `SUPABASE_SERVICE_ROLE_KEY` and `NEXTAUTH_SECRET` server-only. Run the complete build and authenticated browser acceptance journey against a staging environment before promoting it.
+
+## Local visual harness
+
+A disposable, in-memory database with placeholder sample records (Lorem ipsum text, never real attributions) lets you see and test every page without touching Supabase:
+
+```bash
+npm run harness:db      # terminal 1: PGlite + PostgREST on :55434, seeded from scripts/harness-seed.mjs
+npm run harness:dev     # terminal 2: Next.js on http://127.0.0.1:3100 against that database
+npm run harness:shots   # full-page screenshots of every public route (desktop + mobile) into .harness/shots
+npm run harness:check   # end-to-end interaction checks (search, filters, copy, save, image, theme, mobile)
+```
+
+Screenshots include load time, horizontal-overflow and console-error reports. Output lives in `.harness/` (git-ignored).

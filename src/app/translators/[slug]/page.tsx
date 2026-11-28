@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { EntityQuoteCollection } from '@/components/directory/EntityQuoteCollection'
-import { getTranslatorBySlug } from '@/data/public'
+import { getTranslatorBySlug } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { parsePageParam, slugSchema } from '@/lib/validation'
 
@@ -32,11 +32,11 @@ export default async function TranslatorPage({ params, searchParams }: Props) {
   const page = parsePageParam((await searchParams).page)
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: translator.name, description: translator.bio ?? undefined, url: absoluteUrl(`/translators/${translator.slug}`) }
   return (
-    <div className="page-shell entity-page">
+    <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Translators', href: '/translators' }, { label: translator.name }]} />
-      <header className="entity-hero"><span>Translator record</span><h1>{translator.name}</h1>{translator.bio ? <p className="entity-description">{translator.bio}</p> : null}</header>
-      <EntityQuoteCollection heading={`Translations attributed to ${translator.name}`} pathname={`/translators/${translator.slug}`} filter={{ translator: translator.slug }} page={page} />
+      <header className="entity-hero"><span className="kicker">Translator</span><h1>{translator.name}</h1>{translator.bio ? <p className="entity-description">{translator.bio}</p> : null}</header>
+      <EntityQuoteCollection heading={`Translated by ${translator.name}`} pathname={`/translators/${translator.slug}`} filter={{ translator: translator.slug }} page={page} />
     </div>
   )
 }

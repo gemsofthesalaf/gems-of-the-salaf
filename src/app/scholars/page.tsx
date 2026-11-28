@@ -3,12 +3,12 @@ import { DirectoryListing } from '@/components/directory/DirectoryListing'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  title: 'Scholar directory',
-  description: 'Browse scholars represented in the published Gems of the Salaf quote archive.',
+  title: 'Scholars',
+  description: 'Browse the scholars quoted in Gems of the Salaf.',
   alternates: { canonical: '/scholars' },
-  openGraph: { title: 'Scholar directory', description: 'Browse scholars represented in the published quote archive.', url: '/scholars' },
+  openGraph: { title: 'Scholars', description: 'Browse scholars represented in the published quote archive.', url: '/scholars' },
 }
 
 export default async function ScholarsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <DirectoryListing kind="scholars" title="Scholar directory" description="Browse the people to whom published quotations in the archive are attributed. Biographical information appears only when it has been supplied by the editors." rawSearchParams={await searchParams} />
+  return <DirectoryListing kind="scholars" title="Scholars" description="Everyone quoted in the archive, with their sayings." rawSearchParams={await searchParams} />
 }

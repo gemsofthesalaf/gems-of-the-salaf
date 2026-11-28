@@ -1,17 +1,20 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowLeft, SearchX } from 'lucide-react'
+import { ArrowLeft, Search, SearchX } from 'lucide-react'
 
 export const metadata: Metadata = { title: 'Page not found', robots: { index: false, follow: false } }
 
 export default function NotFound() {
   return (
-    <div className="page-shell not-found-page">
+    <div className="page-shell status-page">
       <SearchX aria-hidden="true" />
-      <span>404</span>
-      <h1>This page is not in the archive.</h1>
-      <p>The address may have changed, or the record may not be published.</p>
-      <div><Link href="/"><ArrowLeft aria-hidden="true" /> Return home</Link><Link href="/quotes">Search quotes</Link></div>
+      <span className="kicker">404</span>
+      <h1>This page could not be found.</h1>
+      <p>The link may be old, or the quote may have been moved.</p>
+      <div className="button-row">
+        <Link href="/" className="btn"><ArrowLeft aria-hidden="true" /> Home</Link>
+        <Link href="/quotes" className="btn btn-primary"><Search aria-hidden="true" /> Search quotes</Link>
+      </div>
     </div>
   )
 }

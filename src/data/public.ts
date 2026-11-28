@@ -13,7 +13,7 @@ export type DataResult<T> =
 
 const unavailable = <T>(): DataResult<T> => ({
   ok: false,
-  message: 'The archive database is temporarily unavailable. Please try again shortly.',
+  message: 'The quotes could not be loaded. Please try again in a moment.',
 })
 
 async function withPublicClient<T>(
@@ -21,15 +21,20 @@ async function withPublicClient<T>(
 ): Promise<DataResult<T>> {
   try {
     const client = createPublicClient()
-    if (!client) return unavailable()
+    if (!client) {
+      console.error('[archive] Supabase public configuration is missing or invalid')
+      return unavailable()
+    }
     return { ok: true, data: await operation(client) }
-  } catch {
+  } catch (error) {
+    // Server-only log so outages are diagnosable; visitors still see the generic message.
+    console.error('[archive] public query failed:', error instanceof Error ? error.message : error)
     return unavailable()
   }
 }
 
 function assertNoError(error: { message: string } | null): void {
-  if (error) throw new Error('Database query failed')
+  if (error) throw new Error(`Database query failed: ${error.message}`)
 }
 
 function requireCount(count: number | null): number {
@@ -320,11 +325,14 @@ export async function getRelatedQuotes(quote: QuoteDetail, limit = 6): Promise<D
       ...(quote.tags[0] ? [{ ...base, tag: quote.tags[0].slug }] : []),
     ]
     const results = await Promise.all(searches.map((params) => runQuoteSearch(client, params, limit + 1)))
+    // Interleave scholar, topic, source and tag matches so the list is varied.
     const seen = new Set<string>([quote.id])
     const related: QuoteListItem[] = []
-    for (const result of results) {
-      for (const item of result.items) {
-        if (!seen.has(item.id)) {
+    const longest = Math.max(0, ...results.map((result) => result.items.length))
+    for (let index = 0; index < longest; index += 1) {
+      for (const result of results) {
+        const item = result.items[index]
+        if (item && !seen.has(item.id)) {
           seen.add(item.id)
           related.push(item)
           if (related.length >= limit) return related
@@ -434,32 +442,23 @@ function getEntityBySlug<Table extends 'scholars' | 'categories' | 'sources' | '
 export type HomeData = {
   featured: QuoteListItem | null
   latest: QuoteListItem[]
-  scholars: DirectoryItem[]
   categories: DirectoryItem[]
-  sources: DirectoryItem[]
-  translators: DirectoryItem[]
 }
 
 export async function getHomeData(): Promise<DataResult<HomeData>> {
-  const [featured, latest, scholars, categories, sources, translators] = await Promise.all([
+  const [featured, latest, categories] = await Promise.all([
     getFeaturedQuote(),
     searchQuotes({ q: '', sort: 'latest', page: 1 }, 6),
-    getDirectory('scholars', '', 1, 6),
     getDirectory('categories', '', 1, 6),
-    getDirectory('sources', '', 1, 6),
-    getDirectory('translators', '', 1, 6),
   ])
-  if (!featured.ok || !latest.ok || !scholars.ok || !categories.ok || !sources.ok || !translators.ok) return unavailable()
+  if (!featured.ok || !latest.ok || !categories.ok) return unavailable()
 
   return {
     ok: true,
     data: {
       featured: featured.data ?? latest.data.items[0] ?? null,
       latest: latest.data.items,
-      scholars: scholars.data.items,
       categories: categories.data.items,
-      sources: sources.data.items,
-      translators: translators.data.items,
     },
   }
 }
@@ -536,5 +535,53 @@ export function getSitemapRecordsPage(
       }
     }
     return records
+  })
+}
+
+/** Deterministic "gem of the day": the same quote for everyone on a given UTC day. */
+export function getQuoteOfTheDay(dayKey: string): Promise<DataResult<QuoteListItem | null>> {
+  return withPublicClient(async (client) => {
+    const { count, error } = await client.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'published')
+    assertNoError(error)
+    const total = requireCount(count)
+    if (total === 0) return null
+    const day = Math.floor(Date.parse(`${dayKey}T00:00:00Z`) / 86_400_000)
+    const index = ((day * 7919) % total + total) % total
+    const result = await runQuoteSearch(client, { q: '', sort: 'oldest', page: index + 1 }, 1)
+    return result.items[0] ?? null
+  })
+}
+
+export function getRandomQuoteSlug(): Promise<DataResult<string | null>> {
+  return withPublicClient(async (client) => {
+    const { count, error } = await client.from('quotes').select('id', { count: 'exact', head: true }).eq('status', 'published')
+    assertNoError(error)
+    const total = requireCount(count)
+    if (total === 0) return null
+    const offset = Math.floor(Math.random() * total)
+    const { data, error: rowError } = await client.from('quotes').select('slug').eq('status', 'published').order('id').range(offset, offset)
+    assertNoError(rowError)
+    return data?.[0]?.slug ?? null
+  })
+}
+
+export type AdjacentQuote = { slug: string; scholarName: string }
+
+/** Newer and older neighbours by publication date, for reading from one quote to the next. */
+export function getAdjacentQuotes(quote: Pick<QuoteDetail, 'id' | 'publishedAt'>): Promise<DataResult<{ newer: AdjacentQuote | null; older: AdjacentQuote | null }>> {
+  return withPublicClient(async (client) => {
+    if (!quote.publishedAt) return { newer: null, older: null }
+    const select = 'slug,scholars!inner(english_name)'
+    const [newer, older] = await Promise.all([
+      client.from('quotes').select(select).eq('status', 'published').gt('published_at', quote.publishedAt).order('published_at', { ascending: true }).limit(1).maybeSingle(),
+      client.from('quotes').select(select).eq('status', 'published').lt('published_at', quote.publishedAt).order('published_at', { ascending: false }).limit(1).maybeSingle(),
+    ])
+    assertNoError(newer.error)
+    assertNoError(older.error)
+    const map = (row: unknown): AdjacentQuote | null => {
+      const value = row as { slug: string; scholars: { english_name: string } | null } | null
+      return value?.scholars ? { slug: value.slug, scholarName: value.scholars.english_name } : null
+    }
+    return { newer: map(newer.data), older: map(older.data) }
   })
 }

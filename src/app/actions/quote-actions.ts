@@ -1,6 +1,7 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
+import { ARCHIVE_CACHE_TAG } from '@/lib/cache-tags'
 import { z } from 'zod'
 import { requireAdmin } from '@/lib/authz'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -128,6 +129,7 @@ export async function deleteQuoteAction(id: string): Promise<ActionResult> {
 }
 
 function revalidateQuotePaths(slug?: string) {
+  revalidateTag(ARCHIVE_CACHE_TAG, { expire: 0 })
   revalidatePath('/', 'layout')
   for (const path of ['/', '/quotes', '/scholars', '/categories', '/sources', '/translators', '/admin', '/admin/quotes', '/sitemap.xml', '/sitemaps']) revalidatePath(path)
   if (slug) revalidatePath(`/quotes/${slug}`)

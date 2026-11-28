@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next'
 import { Amiri, Inter, Playfair_Display } from 'next/font/google'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
+import { MobileTabBar } from '@/components/layout/MobileTabBar'
+import { ToastHost } from '@/components/common/Toast'
+import { ServiceWorkerRegistration } from '@/components/common/ServiceWorkerRegistration'
 import { JsonLd } from '@/components/common/JsonLd'
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_ARABIC } from '@/lib/site'
 import './globals.css'
@@ -23,18 +26,27 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Gems of the Salaf — a searchable scholarly quote archive' }],
+    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'Gems of the Salaf — a searchable scholarly quote archive' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
-    images: ['/og.png'],
+    images: ['/og.jpg'],
   },
   robots: { index: true, follow: true },
 }
 
-export const viewport: Viewport = { colorScheme: 'light', themeColor: '#171511' }
+export const viewport: Viewport = {
+  colorScheme: 'light dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f4ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#14120f' },
+  ],
+}
+
+// Applied before paint so a saved theme or Arabic text size never flashes.
+const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark'||t==='light')d.dataset.theme=t;var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const websiteSchema = {
@@ -52,13 +64,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   }
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${amiri.variable}`}>
+    <html lang="en" className={`${inter.variable} ${playfair.variable} ${amiri.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
+      </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <JsonLd value={websiteSchema} />
         <Header />
         <main id="main-content">{children}</main>
         <Footer />
+        <MobileTabBar />
+        <ToastHost />
+        <ServiceWorkerRegistration />
       </body>
     </html>
   )

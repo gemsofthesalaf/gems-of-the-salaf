@@ -9,7 +9,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "harness:db": "node scripts/audit-stack.mjs",
+    "harness:dev": "node scripts/audit-next.mjs dev",
+    "harness:shots": "node scripts/harness-shots.mjs",
+    "harness:check": "node scripts/harness-interact.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",

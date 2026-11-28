@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { EntityQuoteCollection } from '@/components/directory/EntityQuoteCollection'
-import { getSourceBySlug } from '@/data/public'
+import { getSourceBySlug } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { parsePageParam, slugSchema } from '@/lib/validation'
 
@@ -32,12 +32,11 @@ export default async function SourcePage({ params, searchParams }: Props) {
   const page = parsePageParam((await searchParams).page)
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: source.title, url: absoluteUrl(`/sources/${source.slug}`) }
   return (
-    <div className="page-shell entity-page">
+    <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Sources', href: '/sources' }, { label: source.title }]} />
-      <header className="entity-hero"><span>Source record</span><h1>{source.title}</h1>{source.arabic_title ? <p className="entity-arabic" lang="ar" dir="rtl">{source.arabic_title}</p> : null}{source.author ? <p className="entity-meta">Author: {source.author}</p> : null}</header>
-      {(source.publisher || source.edition) ? <dl className="source-citation">{source.publisher ? <div><dt>Publisher</dt><dd>{source.publisher}</dd></div> : null}{source.edition ? <div><dt>Edition</dt><dd>{source.edition}</dd></div> : null}</dl> : null}
-      <EntityQuoteCollection heading={`Quotes recorded from ${source.title}`} pathname={`/sources/${source.slug}`} filter={{ source: source.slug }} page={page} />
+      <header className="entity-hero"><span className="kicker">Source</span><h1>{source.title}</h1>{source.arabic_title ? <p className="entity-arabic" lang="ar" dir="rtl">{source.arabic_title}</p> : null}{source.author || source.publisher || source.edition ? <div className="entity-meta-row">{source.author ? <span className="chip">By {source.author}</span> : null}{source.publisher ? <span className="chip">{source.publisher}</span> : null}{source.edition ? <span className="chip">Edition: {source.edition}</span> : null}</div> : null}</header>
+      <EntityQuoteCollection heading={`Quotes from ${source.title}`} pathname={`/sources/${source.slug}`} filter={{ source: source.slug }} page={page} />
     </div>
   )
 }

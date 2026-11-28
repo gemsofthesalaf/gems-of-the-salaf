@@ -1,16 +1,15 @@
 'use client'
 
 import { AlertTriangle, RotateCcw } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 export default function ErrorPage({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   return (
-    <div className="page-shell error-page" role="alert">
+    <div className="page-shell status-page" role="alert">
       <AlertTriangle aria-hidden="true" />
-      <span>Unexpected error</span>
-      <h1>We could not load this page.</h1>
-      <p>No private error details have been displayed. You can retry the request safely.</p>
-      <Button type="button" onClick={retry}><RotateCcw aria-hidden="true" /> Try again</Button>
+      <span className="kicker">Something went wrong</span>
+      <h1>This page did not load.</h1>
+      <p>Please try again. If it keeps happening, come back in a few minutes.</p>
+      <button type="button" className="btn btn-primary" onClick={retry}><RotateCcw aria-hidden="true" /> Try again</button>
     </div>
   )
 }

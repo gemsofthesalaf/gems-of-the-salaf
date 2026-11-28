@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { EntityQuoteCollection } from '@/components/directory/EntityQuoteCollection'
-import { getScholarBySlug } from '@/data/public'
+import { getScholarBySlug } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { parsePageParam, slugSchema } from '@/lib/validation'
 
@@ -36,16 +36,16 @@ export default async function ScholarPage({ params, searchParams }: Props) {
     url: absoluteUrl(`/scholars/${scholar.slug}`),
   }
   return (
-    <div className="page-shell entity-page">
+    <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Scholars', href: '/scholars' }, { label: scholar.english_name }]} />
       <header className="entity-hero">
-        <span>Scholar record</span><h1>{scholar.english_name}</h1>
+        <span className="kicker">Scholar</span><h1>{scholar.english_name}</h1>
         {scholar.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{scholar.arabic_name}</p> : null}
-        {scholar.death_year ? <p className="entity-meta">Recorded death year: {scholar.death_year}</p> : null}
+        {scholar.death_year ? <div className="entity-meta-row"><span className="chip">d. {scholar.death_year}</span></div> : null}
         {scholar.biography ? <p className="entity-description">{scholar.biography}</p> : null}
       </header>
-      <EntityQuoteCollection heading={`Quotes attributed to ${scholar.english_name}`} pathname={`/scholars/${scholar.slug}`} filter={{ scholar: scholar.slug }} page={page} />
+      <EntityQuoteCollection heading={`Quotes from ${scholar.english_name}`} pathname={`/scholars/${scholar.slug}`} filter={{ scholar: scholar.slug }} page={page} />
     </div>
   )
 }

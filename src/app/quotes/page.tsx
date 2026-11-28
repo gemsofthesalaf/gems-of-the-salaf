@@ -1,22 +1,24 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Filter, Search } from 'lucide-react'
+import { X } from 'lucide-react'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
 import { Pagination } from '@/components/common/Pagination'
-import { getQuoteFilterOptions, searchQuotes } from '@/data/public'
+import { getQuoteFilterOptions, searchQuotes } from '@/data/cached'
+import { ArchiveFilters } from '@/components/quotes/ArchiveFilters'
+import type { QuoteFilterOptions } from '@/data/public'
 import { parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Quote archive',
-  description: 'Search published Arabic and English quotations by scholar, category, source, translator, and tag.',
+  title: 'All quotes',
+  description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
   alternates: { canonical: '/quotes' },
   openGraph: {
-    title: 'Quote archive',
-    description: 'Search published Arabic and English quotations by scholar, category, source, translator, and tag.',
+    title: 'All quotes',
+    description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
     url: '/quotes',
   },
 }
@@ -33,60 +35,44 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
     redirect(buildQuoteUrl({ ...params, page: quotes.data.totalPages }))
   }
 
-  const hasFilters = Boolean(
-    params.q || params.scholar || params.category || params.source || params.translator || params.tag,
-  )
+  const filterOptions = filters.ok ? filters.data : null
+  const chips = activeFilterChips(params, filterOptions)
+  const hasFilters = Boolean(params.q) || chips.length > 0
 
   return (
-    <div className="page-shell archive-page">
+    <div className="page-shell">
       <header className="page-header">
-        <span className="page-kicker">Published collection</span>
-        <h1>Quote archive</h1>
-        <p>Search the database without loading the collection into your browser. Every result is published and returned from the archive query.</p>
+        <span className="page-kicker">The archive</span>
+        <h1>All quotes</h1>
+        <p>Search by words in Arabic or English, or narrow by scholar, topic, book, translator or tag.</p>
       </header>
 
-      <form className="archive-filters" method="get" action="/quotes" role="search">
-        <div className="archive-search-row">
-          <label htmlFor="archive-search" className="sr-only">Search the quote archive</label>
-          <div className="search-input-wrap">
-            <Search aria-hidden="true" />
-            <input id="archive-search" name="q" type="search" maxLength={200} defaultValue={params.q} placeholder="Search English, Arabic, scholars, sources, categories, or tags" />
-          </div>
-          <button type="submit">Search</button>
-          {hasFilters ? <Link href="/quotes" className="clear-link">Clear</Link> : null}
-        </div>
-        <div className="filter-grid" aria-label="Archive filters">
-          <FilterSelect name="scholar" label="Scholar" value={params.scholar} options={filters.ok ? filters.data.scholars : []} />
-          <FilterSelect name="category" label="Category" value={params.category} options={filters.ok ? filters.data.categories : []} />
-          <FilterSelect name="source" label="Source" value={params.source} options={filters.ok ? filters.data.sources : []} />
-          <FilterSelect name="translator" label="Translator" value={params.translator} options={filters.ok ? filters.data.translators : []} />
-          <FilterSelect name="tag" label="Tag" value={params.tag} options={filters.ok ? filters.data.tags : []} />
-          <label className="filter-field">
-            <span>Sort</span>
-            <select name="sort" defaultValue={params.sort}>
-              <option value="latest">Latest published</option>
-              <option value="oldest">Oldest published</option>
-              <option value="scholar">Scholar A–Z</option>
-              <option value="source">Source A–Z</option>
-            </select>
-          </label>
-          <button type="submit" className="apply-filters"><Filter aria-hidden="true" /> Apply filters</button>
-        </div>
-      </form>
+      <ArchiveFilters options={filterOptions} values={{ q: params.q, scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag, sort: params.sort }} activeCount={chips.length} />
 
       {!quotes.ok ? <DataUnavailable message={quotes.message} /> : (
-        <section className="archive-results" aria-labelledby="results-heading">
+        <section aria-labelledby="results-heading">
           <div className="results-heading-row">
             <div>
-              <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'result' : 'results'}</span>
-              <h2 id="results-heading">{hasFilters ? 'Matching quotes' : 'All published quotes'}</h2>
+              <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'quote' : 'quotes'}</span>
+              <h2 id="results-heading">{params.q ? <>Results for “{params.q}”</> : hasFilters ? 'Filtered quotes' : 'Newest first'}</h2>
             </div>
-            {quotes.data.total > 0 ? <p>Page {params.page} of {quotes.data.totalPages}</p> : null}
+            {quotes.data.totalPages > 1 ? <p>Page {params.page} of {quotes.data.totalPages}</p> : null}
           </div>
+          {chips.length || params.q ? (
+            <div className="active-filters" aria-label="Active filters">
+              {params.q ? <Link className="chip" href={buildQuoteUrl({ ...params, q: '', page: 1 })} aria-label={`Remove search “${params.q}”`}>“{params.q}” <X aria-hidden="true" /></Link> : null}
+              {chips.map((chip) => (
+                <Link key={chip.key} className="chip" href={buildQuoteUrl({ ...params, [chip.key]: undefined, page: 1 })} aria-label={`Remove ${chip.label} filter`}>
+                  {chip.label}: {chip.value} <X aria-hidden="true" />
+                </Link>
+              ))}
+              <Link href="/quotes" className="clear-all">Clear all</Link>
+            </div>
+          ) : null}
           {quotes.data.items.length ? (
-            <div className="quote-list">{quotes.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} />)}</div>
+            <div className="quote-list">{quotes.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} highlight={params.q} />)}</div>
           ) : (
-            <EmptyState title="No quotes match this search" description="Try a shorter phrase, remove a filter, or check the spelling." clearHref="/quotes" />
+            <EmptyState title="No quotes match" description="Try fewer words, a different spelling, or remove a filter." clearHref="/quotes" />
           )}
           <Pagination pathname="/quotes" params={searchRecord(params)} page={params.page} totalPages={quotes.data.totalPages} />
         </section>
@@ -95,26 +81,21 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
   )
 }
 
-function FilterSelect({
-  name,
-  label,
-  value,
-  options,
-}: {
-  name: string
-  label: string
-  value?: string
-  options: Array<{ id: string; slug: string; label: string }>
-}) {
-  return (
-    <label className="filter-field">
-      <span>{label}</span>
-      <select name={name} defaultValue={value ?? ''}>
-        <option value="">All {label === 'Category' ? 'categories' : `${label.toLowerCase()}s`}</option>
-        {options.map((option) => <option key={option.id} value={option.slug}>{option.label}</option>)}
-      </select>
-    </label>
-  )
+const CHIP_FIELDS = [
+  ['scholar', 'Scholar', 'scholars'],
+  ['category', 'Topic', 'categories'],
+  ['source', 'Source', 'sources'],
+  ['translator', 'Translator', 'translators'],
+  ['tag', 'Tag', 'tags'],
+] as const
+
+function activeFilterChips(params: QuoteSearchParams, options: QuoteFilterOptions | null) {
+  return CHIP_FIELDS.flatMap(([key, label, list]) => {
+    const slug = params[key]
+    if (!slug) return []
+    const value = options?.[list].find((option) => option.slug === slug)?.label ?? slug
+    return [{ key, label, value }]
+  })
 }
 
 function searchRecord(params: QuoteSearchParams): Record<string, string | undefined> {

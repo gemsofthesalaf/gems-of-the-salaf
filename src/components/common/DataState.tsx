@@ -8,8 +8,8 @@ export function DataUnavailable({ message, headingLevel = 2 }: { message?: strin
     <section className="state-panel" role="alert" aria-labelledby="data-unavailable-title">
       <Database aria-hidden="true" />
       <div>
-        <Heading id="data-unavailable-title">Archive data is unavailable</Heading>
-        <p>{message ?? 'We could not reach the archive database. Please try again in a moment.'}</p>
+        <Heading id="data-unavailable-title">Quotes could not be loaded</Heading>
+        <p>{message ?? 'The quotes could not be loaded. Please try again in a moment.'}</p>
       </div>
       <Button asChild variant="outline">
         <Link href="/">Return home</Link>

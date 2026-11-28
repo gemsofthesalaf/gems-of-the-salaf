@@ -1,63 +1,55 @@
 'use client'
 
-import { useState } from 'react'
-import { Check, Copy, Share2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Bookmark, BookmarkCheck, Copy, Share2 } from 'lucide-react'
+import { toast } from '@/components/common/Toast'
+import { writeClipboard } from '@/lib/clipboard'
+import { quoteClipboardText, type ShareableQuote } from '@/lib/quote-text'
+import { toggleSaved, useIsSaved } from '@/lib/saved'
 
-async function copyText(value: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(value)
-    return
-  }
-
-  const textarea = document.createElement('textarea')
-  textarea.value = value
-  textarea.setAttribute('readonly', '')
-  textarea.style.position = 'fixed'
-  textarea.style.opacity = '0'
-  document.body.appendChild(textarea)
-  textarea.select()
-  const copied = document.execCommand('copy')
-  textarea.remove()
-  if (!copied) throw new Error('Copy failed')
-}
-
-export function QuoteCardActions({ text, url }: { text: string; url: string }) {
-  const [status, setStatus] = useState('')
+export function QuoteCardActions({ quote, url }: { quote: ShareableQuote; url: string }) {
+  const saved = useIsSaved(quote.slug)
 
   async function copy() {
     try {
-      await copyText(text)
-      setStatus('English copied')
+      await writeClipboard(quoteClipboardText(quote, url))
+      toast('Quote copied with attribution')
     } catch {
-      setStatus('Could not copy')
+      toast('Could not copy — select the text instead')
     }
   }
 
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Gems of the Salaf', text, url })
-        setStatus('Share opened')
-      } else {
-        await copyText(url)
-        setStatus('Link copied')
+        await navigator.share({ title: 'Gems of the Salaf', text: quoteClipboardText(quote, url).replace(`\n${url}`, ''), url })
+        return
       }
+      await writeClipboard(url)
+      toast('Link copied')
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
-      setStatus('Could not share')
+      toast('Could not share')
     }
   }
 
   return (
-    <div className="quote-card-actions">
-      <Button type="button" variant="ghost" size="icon" onClick={copy} aria-label="Copy English translation">
-        {status === 'English copied' ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-      </Button>
-      <Button type="button" variant="ghost" size="icon" onClick={share} aria-label="Share quote">
+    <>
+      <button type="button" className="btn btn-icon" onClick={copy} aria-label="Copy quote" title="Copy quote">
+        <Copy aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        className="btn btn-icon"
+        onClick={() => toast(toggleSaved(quote) ? 'Saved to this device' : 'Removed from saved')}
+        aria-pressed={saved}
+        aria-label={saved ? 'Remove from saved' : 'Save quote'}
+        title={saved ? 'Remove from saved' : 'Save quote'}
+      >
+        {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
+      </button>
+      <button type="button" className="btn btn-icon" onClick={share} aria-label="Share quote" title="Share quote">
         <Share2 aria-hidden="true" />
-      </Button>
-      <span className="sr-only" aria-live="polite">{status}</span>
-    </div>
+      </button>
+    </>
   )
 }

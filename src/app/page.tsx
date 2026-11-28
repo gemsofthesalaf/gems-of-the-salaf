@@ -1,111 +1,99 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Library, Search, Send, Users } from 'lucide-react'
+import { ArrowRight, BookOpen, Languages, Search, Send, Shuffle, Users } from 'lucide-react'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
-import { getHomeData } from '@/data/public'
+import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
 import { TELEGRAM_URL } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const result = await getHomeData()
+  const dayKey = new Date().toISOString().slice(0, 10)
+  const [result, daily] = await Promise.all([getHomeData(), getQuoteOfTheDay(dayKey)])
+  const editorsPick = result.ok && result.data.featured?.featured ? result.data.featured : null
+  const top = editorsPick ?? (daily.ok ? daily.data : null) ?? (result.ok ? result.data.featured : null)
+  const latest = result.ok ? result.data.latest.filter((quote) => quote.id !== top?.id).slice(0, 3) : []
 
   return (
-    <div className="home-page">
+    <>
       <section className="home-hero">
-        <div className="hero-eyebrow"><Library aria-hidden="true" /> Searchable scholarly quote archive</div>
-        <h1><span lang="ar" dir="rtl">جواهر السلف</span><span>Gems of the Salaf</span></h1>
-        <p>Explore beneficial sayings through Arabic originals, English translations, scholars, topics, source works, and translators—with only the source details actually recorded for each entry.</p>
-        <form action="/quotes" method="get" className="hero-search" role="search">
-          <label htmlFor="home-search" className="sr-only">Search English, Arabic, scholars, sources, translators, categories, and tags</label>
-          <Search aria-hidden="true" />
-          <input id="home-search" name="q" type="search" maxLength={200} placeholder="Search English, Arabic, a scholar, or a source…" />
-          <button type="submit">Search archive</button>
-        </form>
-        <div className="hero-actions">
-          <Link href="/quotes">Browse quotes <ArrowRight aria-hidden="true" /></Link>
-          <Link href="/scholars" className="secondary">Browse scholars <Users aria-hidden="true" /></Link>
-          <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="text-link"><Send aria-hidden="true" /> Telegram</a>
+        <div className="home-hero-inner">
+          <div className="home-hero-copy">
+            <span className="hero-eyebrow">Arabic originals · English translations</span>
+            <h1><span className="hero-arabic" lang="ar" dir="rtl">جواهر السلف</span><span className="hero-english">Gems of the Salaf</span></h1>
+            <p>Sayings of the early generations, each with its Arabic text, an English translation, and the scholar and book it comes from.</p>
+            <form action="/quotes" method="get" className="hero-search" role="search">
+              <label htmlFor="home-search" className="sr-only">Search words, scholars, books or topics</label>
+              <Search aria-hidden="true" />
+              <input id="home-search" name="q" type="search" maxLength={200} placeholder="Search the archive…" />
+              <button type="submit">Search</button>
+            </form>
+            <div className="hero-actions">
+              <Link href="/quotes" className="btn btn-dark">Browse all quotes <ArrowRight aria-hidden="true" /></Link>
+              <Link href="/random" className="btn"><Shuffle aria-hidden="true" /> Random gem</Link>
+            </div>
+          </div>
+          {top ? (
+            <div className="hero-quote">
+              <span className="kicker">{editorsPick ? 'Featured' : 'Gem of the day'}</span>
+              <QuoteCard quote={top} showFeatured={false} />
+            </div>
+          ) : null}
         </div>
       </section>
 
       {!result.ok ? (
-        <section className="home-data-section"><DataUnavailable message={result.message} /></section>
+        <section className="home-section"><DataUnavailable message={result.message} /></section>
       ) : (
         <>
-          <section className="home-data-section featured-section" aria-labelledby="featured-heading">
+          <section className="home-section" aria-labelledby="latest-heading">
             <div className="section-heading">
-              <div><span>Selected from the archive</span><h2 id="featured-heading">Featured quote</h2></div>
-              <Link href="/quotes?sort=latest">Browse the archive <ArrowRight aria-hidden="true" /></Link>
+              <div><span>Recently added</span><h2 id="latest-heading">Latest quotes</h2></div>
+              <Link href="/quotes" className="link-arrow">All quotes <ArrowRight aria-hidden="true" /></Link>
             </div>
-            {result.data.featured ? <QuoteCard quote={result.data.featured} /> : (
-              <EmptyState title="No featured quote yet" description="An editor has not selected a featured published quote." />
-            )}
+            {latest.length ? (
+              <div className="quote-grid">{latest.map((quote) => <QuoteCard key={quote.id} quote={quote} compact />)}</div>
+            ) : top ? null : <EmptyState title="No quotes yet" description="Published quotes will appear here." />}
           </section>
 
-          <section className="home-data-section" aria-labelledby="latest-heading">
-            <div className="section-heading">
-              <div><span>Recently published</span><h2 id="latest-heading">Latest quotes</h2></div>
-              <Link href="/quotes">View all quotes <ArrowRight aria-hidden="true" /></Link>
-            </div>
-            {result.data.latest.length ? (
-              <div className="quote-grid">{result.data.latest.slice(0, 4).map((quote) => <QuoteCard key={quote.id} quote={quote} compact />)}</div>
-            ) : <EmptyState title="The archive is ready for reviewed entries" description="No published quotes are available yet." />}
-          </section>
+          {result.data.categories.length ? (
+            <section className="home-section" aria-labelledby="topics-heading">
+              <div className="section-heading">
+                <div><span>Read by theme</span><h2 id="topics-heading">Topics</h2></div>
+                <Link href="/categories" className="link-arrow">All topics <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              <div className="topic-grid">
+                {result.data.categories.map((category) => (
+                  <Link key={category.id} href={`/categories/${category.slug}`} className="topic-tile">
+                    <span>
+                      <strong>{category.name}</strong>
+                      <small>{category.quoteCount.toLocaleString()} {category.quoteCount === 1 ? 'quote' : 'quotes'}</small>
+                    </span>
+                    {category.arabicName ? <span className="topic-arabic" lang="ar" dir="rtl">{category.arabicName}</span> : null}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
-          <BrowseSection title="Browse scholars" eyebrow="People in the archive" icon={<Users />} href="/scholars" items={result.data.scholars.map((item) => ({ ...item, href: `/scholars/${item.slug}` }))} />
-          <BrowseSection title="Browse categories" eyebrow="Topics and themes" icon={<Library />} href="/categories" items={result.data.categories.map((item) => ({ ...item, href: `/categories/${item.slug}` }))} />
-          <BrowseSection title="Browse sources" eyebrow="Works and references" icon={<BookOpen />} href="/sources" items={result.data.sources.map((item) => ({ ...item, href: `/sources/${item.slug}` }))} />
-          <BrowseSection title="Browse translators" eyebrow="English renderings" icon={<span aria-hidden="true">Aa</span>} href="/translators" items={result.data.translators.map((item) => ({ ...item, href: `/translators/${item.slug}` }))} />
+          <section className="home-section" aria-labelledby="explore-heading">
+            <div className="section-heading"><div><span>Explore</span><h2 id="explore-heading">Browse the archive</h2></div></div>
+            <div className="explore-grid">
+              <Link href="/scholars" className="explore-tile"><Users aria-hidden="true" /><strong>Scholars</strong><span>Every person quoted, with their sayings.</span></Link>
+              <Link href="/sources" className="explore-tile"><BookOpen aria-hidden="true" /><strong>Sources</strong><span>The books each quote is taken from.</span></Link>
+              <Link href="/translators" className="explore-tile"><Languages aria-hidden="true" /><strong>Translators</strong><span>Who rendered each quote into English.</span></Link>
+            </div>
+          </section>
         </>
       )}
 
-      <section className="home-about" aria-labelledby="home-about-heading">
+      <section className="telegram-band" aria-labelledby="telegram-heading">
         <div>
-          <span>About the project</span>
-          <h2 id="home-about-heading">A navigable record, built around content integrity.</h2>
+          <h2 id="telegram-heading">A gem every day</h2>
+          <p>Follow the Telegram channel for new quotes as they are added.</p>
         </div>
-        <div>
-          <p>The archive connects every published quotation to its recorded scholar, source, categories, tags, and translator. Information that has not been established remains absent rather than being filled with assumptions.</p>
-          <Link href="/about">How the archive works <ArrowRight aria-hidden="true" /></Link>
-        </div>
+        <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn"><Send aria-hidden="true" /> Join on Telegram</a>
       </section>
-    </div>
-  )
-}
-
-function BrowseSection({
-  title,
-  eyebrow,
-  icon,
-  href,
-  items,
-}: {
-  title: string
-  eyebrow: string
-  icon: React.ReactNode
-  href: string
-  items: Array<{ id: string; name: string; arabicName?: string | null; quoteCount: number; href: string }>
-}) {
-  return (
-    <section className="home-data-section browse-section" aria-labelledby={`${title.replace(/\s+/g, '-').toLowerCase()}-heading`}>
-      <div className="section-heading">
-        <div><span>{eyebrow}</span><h2 id={`${title.replace(/\s+/g, '-').toLowerCase()}-heading`}>{title}</h2></div>
-        <Link href={href}>View directory <ArrowRight aria-hidden="true" /></Link>
-      </div>
-      {items.length ? (
-        <div className="browse-grid">
-          {items.map((item) => (
-            <Link key={item.id} href={item.href} className="browse-tile">
-              <span className="browse-icon" aria-hidden="true">{icon}</span>
-              <span className="browse-name">{item.name}</span>
-              {item.arabicName ? <span className="browse-arabic" lang="ar" dir="rtl">{item.arabicName}</span> : null}
-              <span className="browse-count">{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'quote' : 'quotes'}</span>
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          ))}
-        </div>
-      ) : <EmptyState title={`No ${title.toLowerCase()} yet`} description="Published archive records will appear here." />}
-    </section>
+    </>
   )
 }

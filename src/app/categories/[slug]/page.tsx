@@ -4,7 +4,7 @@ import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { EntityQuoteCollection } from '@/components/directory/EntityQuoteCollection'
-import { getCategoryBySlug } from '@/data/public'
+import { getCategoryBySlug } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { parsePageParam, slugSchema } from '@/lib/validation'
 
@@ -32,11 +32,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const page = parsePageParam((await searchParams).page)
   const schema = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: category.name, description: category.description ?? undefined, url: absoluteUrl(`/categories/${category.slug}`) }
   return (
-    <div className="page-shell entity-page">
+    <div className="page-shell">
       <JsonLd value={schema} />
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Categories', href: '/categories' }, { label: category.name }]} />
-      <header className="entity-hero"><span>Category record</span><h1>{category.name}</h1>{category.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{category.arabic_name}</p> : null}{category.description ? <p className="entity-description">{category.description}</p> : null}</header>
-      <EntityQuoteCollection heading={`Quotes in ${category.name}`} pathname={`/categories/${category.slug}`} filter={{ category: category.slug }} page={page} />
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Topics', href: '/categories' }, { label: category.name }]} />
+      <header className="entity-hero"><span className="kicker">Topic</span><h1>{category.name}</h1>{category.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{category.arabic_name}</p> : null}{category.description ? <p className="entity-description">{category.description}</p> : null}</header>
+      <EntityQuoteCollection heading={`Quotes on ${category.name}`} pathname={`/categories/${category.slug}`} filter={{ category: category.slug }} page={page} />
     </div>
   )
 }
