@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -9,10 +9,10 @@ import { LogoMark } from '@/components/brand/LogoMark'
 import { TELEGRAM_URL } from '@/lib/site'
 
 const navigation = [
-  { href: '/quotes', label: 'Quotes' },
+  { href: '/quotes', label: 'Sayings' },
   { href: '/scholars', label: 'Scholars' },
   { href: '/categories', label: 'Topics' },
-  { href: '/sources', label: 'Sources' },
+  { href: '/sources', label: 'Books' },
   { href: '/translators', label: 'Translators' },
   { href: '/saved', label: 'Saved' },
 ]
@@ -67,7 +67,6 @@ export function Header() {
             <Search aria-hidden="true" />
           </button>
           <ThemeToggle />
-          <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="telegram-button"><Send aria-hidden="true" /> Telegram</a>
 
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger asChild>
@@ -92,7 +91,7 @@ export function Header() {
                   ))}
                 </nav>
                 <div className="mobile-nav-footer">
-                  <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-dark"><Send aria-hidden="true" /> Get a gem daily on Telegram</a>
+                  <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-dark"><Send aria-hidden="true" /> Follow on Telegram</a>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>
@@ -125,7 +124,7 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           >
             <Search aria-hidden="true" />
             <label htmlFor="dialog-search" className="sr-only">Search words, scholars, books or topics</label>
-            <input id="dialog-search" name="q" type="search" maxLength={200} autoFocus autoComplete="off" placeholder="Search quotes…" />
+            <input id="dialog-search" name="q" type="search" maxLength={200} autoFocus autoComplete="off" placeholder="Search sayings…" />
             <button type="submit" className="btn btn-primary">Search</button>
           </form>
           <div className="search-dialog-hints">
@@ -140,23 +139,21 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
   )
 }
 
-function ThemeToggle() {
-  const [dark, setDark] = useState<boolean | null>(null)
+function subscribeTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  return () => observer.disconnect()
+}
 
-  useEffect(() => {
-    const root = document.documentElement
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const resolve = () => setDark(root.dataset.theme ? root.dataset.theme === 'dark' : media.matches)
-    resolve()
-    media.addEventListener('change', resolve)
-    return () => media.removeEventListener('change', resolve)
-  }, [])
+// White by default; dark only when the reader chooses it.
+function ThemeToggle() {
+  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === 'dark', () => false)
 
   function toggle() {
-    const next = dark ? 'light' : 'dark'
-    document.documentElement.dataset.theme = next
-    try { window.localStorage.setItem('gems:theme', next) } catch { /* private mode */ }
-    setDark(!dark)
+    const root = document.documentElement
+    if (dark) delete root.dataset.theme
+    else root.dataset.theme = 'dark'
+    try { window.localStorage.setItem('gems:theme', dark ? 'light' : 'dark') } catch { /* private mode */ }
   }
 
   return (

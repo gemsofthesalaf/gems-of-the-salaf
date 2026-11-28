@@ -39,8 +39,7 @@ export default async function ScholarPage({ params, searchParams }: Props) {
     <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Scholars', href: '/scholars' }, { label: scholar.english_name }]} />
-      <header className="entity-hero">
-        <span className="kicker">Scholar</span><h1>{scholar.english_name}</h1>
+      <header className="entity-hero"><h1>{scholar.english_name}</h1>
         {scholar.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{scholar.arabic_name}</p> : null}
         {scholar.death_year ? <div className="entity-meta-row"><span className="chip">d. {scholar.death_year}</span></div> : null}
         {scholar.biography ? <p className="entity-description">{scholar.biography}</p> : null}

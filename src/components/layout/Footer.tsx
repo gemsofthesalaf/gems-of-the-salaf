@@ -7,10 +7,10 @@ import { LogoMark } from '@/components/brand/LogoMark'
 import { TELEGRAM_URL } from '@/lib/site'
 
 const libraryLinks = [
-  ['All quotes', '/quotes'],
+  ['All sayings', '/quotes'],
   ['Scholars', '/scholars'],
   ['Topics', '/categories'],
-  ['Sources', '/sources'],
+  ['Books', '/sources'],
   ['Translators', '/translators'],
 ] as const
 
@@ -38,8 +38,8 @@ export function Footer() {
           <h2>Project</h2>
           <ul>
             <li><Link href="/about">About</Link></li>
-            <li><Link href="/saved">Saved quotes</Link></li>
-            <li><Link href="/random">Random gem</Link></li>
+            <li><Link href="/saved">Saved</Link></li>
+            <li><Link href="/random">Random saying</Link></li>
             <li><a href={TELEGRAM_URL} target="_blank" rel="noreferrer">Telegram <ExternalLink aria-hidden="true" /></a></li>
           </ul>
         </div>

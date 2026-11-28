@@ -449,7 +449,7 @@ export async function getHomeData(): Promise<DataResult<HomeData>> {
   const [featured, latest, categories] = await Promise.all([
     getFeaturedQuote(),
     searchQuotes({ q: '', sort: 'latest', page: 1 }, 6),
-    getDirectory('categories', '', 1, 6),
+    getDirectory('categories', '', 1, 24),
   ])
   if (!featured.ok || !latest.ok || !categories.ok) return unavailable()
 

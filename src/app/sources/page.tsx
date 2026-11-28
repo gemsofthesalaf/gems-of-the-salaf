@@ -10,5 +10,5 @@ export const metadata: Metadata = {
 }
 
 export default async function SourcesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  return <DirectoryListing kind="sources" title="Sources" description="The books and works each quote is taken from." rawSearchParams={await searchParams} />
+  return <DirectoryListing kind="sources" title="Books" description="The books the sayings are taken from." rawSearchParams={await searchParams} />
 }

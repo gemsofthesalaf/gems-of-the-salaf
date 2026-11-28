@@ -11,7 +11,6 @@ export default function SavedPage() {
   return (
     <div className="page-shell">
       <header className="page-header">
-        <span className="page-kicker">Your collection</span>
         <h1>Saved quotes</h1>
         <p>Saved on this device only. No account needed.</p>
       </header>

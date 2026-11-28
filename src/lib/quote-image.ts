@@ -27,9 +27,9 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): st
 
 /** Draws a 4:5 quote card (Arabic, English, attribution, site) for Telegram and Instagram. */
 export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
-  const arabicFont = fontFamily('--font-amiri', 'serif')
-  const serifFont = fontFamily('--font-playfair', 'Georgia, serif')
-  const sansFont = fontFamily('--font-inter', 'sans-serif')
+  const arabicFont = fontFamily('--font-naskh', 'serif')
+  const serifFont = fontFamily('--font-text', 'Georgia, serif')
+  const sansFont = fontFamily('--font-ui', 'sans-serif')
   await Promise.all([
     document.fonts.load(`48px ${arabicFont}`, quote.arabicText ?? 'ع'),
     document.fonts.load(`36px ${serifFont}`, quote.englishText),
@@ -42,21 +42,21 @@ export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('Canvas unavailable')
 
-  ctx.fillStyle = '#f7f4ee'
+  ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, WIDTH, HEIGHT)
-  ctx.strokeStyle = '#d9d2c6'
+  ctx.strokeStyle = '#e4e7ec'
   ctx.lineWidth = 2
   ctx.strokeRect(40, 40, WIDTH - 80, HEIGHT - 80)
 
   // Header: brand
-  ctx.fillStyle = '#c54f16'
+  ctx.fillStyle = '#1b2a4a'
   ctx.direction = 'rtl'
   ctx.textAlign = 'right'
   ctx.font = `40px ${arabicFont}`
   ctx.fillText('جواهر السلف', WIDTH - PAD, 150)
   ctx.direction = 'ltr'
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#68625a'
+  ctx.fillStyle = '#5d6576'
   ctx.font = `600 22px ${sansFont}`
   ctx.fillText('GEMS OF THE SALAF', PAD, 145)
 
@@ -81,7 +81,7 @@ export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
   const blockHeight = arabicLines.length * arabicSize * 1.75 + (arabicLines.length ? 50 : 0) + englishLines.length * englishSize * 1.5
   let y = top + Math.max(0, (bottom - top - blockHeight) / 2)
 
-  ctx.fillStyle = '#171614'
+  ctx.fillStyle = '#161b26'
   ctx.direction = 'rtl'
   ctx.textAlign = 'right'
   ctx.font = `${arabicSize}px ${arabicFont}`
@@ -93,7 +93,7 @@ export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
 
   ctx.direction = 'ltr'
   ctx.textAlign = 'left'
-  ctx.fillStyle = '#3a352f'
+  ctx.fillStyle = '#2b3240'
   ctx.font = `${englishSize}px ${serifFont}`
   for (const line of englishLines) {
     y += englishSize * 1.5
@@ -101,18 +101,18 @@ export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
   }
 
   // Attribution and site
-  ctx.fillStyle = '#c54f16'
+  ctx.fillStyle = '#1b2a4a'
   ctx.fillRect(PAD, HEIGHT - 225, 56, 3)
-  ctx.fillStyle = '#171614'
+  ctx.fillStyle = '#161b26'
   ctx.font = `600 32px ${serifFont}`
   ctx.fillText(attributionLine({ scholarName: quote.scholarName }), PAD, HEIGHT - 170)
   if (quote.sourceTitle) {
-    ctx.fillStyle = '#68625a'
+    ctx.fillStyle = '#5d6576'
     ctx.font = `26px ${sansFont}`
     const [source] = wrap(ctx, quote.sourceTitle, maxWidth)
     ctx.fillText(source, PAD, HEIGHT - 128)
   }
-  ctx.fillStyle = '#96370d'
+  ctx.fillStyle = '#1b2a4a'
   ctx.font = `600 22px ${sansFont}`
   ctx.fillText('gemsofthesalaf.com', PAD, HEIGHT - 72)
 

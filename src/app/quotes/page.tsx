@@ -13,11 +13,11 @@ import { parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'All quotes',
+  title: 'Sayings',
   description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
   alternates: { canonical: '/quotes' },
   openGraph: {
-    title: 'All quotes',
+    title: 'Sayings',
     description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
     url: '/quotes',
   },
@@ -42,8 +42,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
   return (
     <div className="page-shell">
       <header className="page-header">
-        <span className="page-kicker">The archive</span>
-        <h1>All quotes</h1>
+        <h1>Sayings</h1>
         <p>Search by words in Arabic or English, or narrow by scholar, topic, book, translator or tag.</p>
       </header>
 
@@ -53,7 +52,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
         <section aria-labelledby="results-heading">
           <div className="results-heading-row">
             <div>
-              <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'quote' : 'quotes'}</span>
+              <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'saying' : 'sayings'}</span>
               <h2 id="results-heading">{params.q ? <>Results for “{params.q}”</> : hasFilters ? 'Filtered quotes' : 'Newest first'}</h2>
             </div>
             {quotes.data.totalPages > 1 ? <p>Page {params.page} of {quotes.data.totalPages}</p> : null}

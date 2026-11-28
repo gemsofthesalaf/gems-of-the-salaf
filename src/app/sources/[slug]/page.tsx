@@ -35,7 +35,7 @@ export default async function SourcePage({ params, searchParams }: Props) {
     <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Sources', href: '/sources' }, { label: source.title }]} />
-      <header className="entity-hero"><span className="kicker">Source</span><h1>{source.title}</h1>{source.arabic_title ? <p className="entity-arabic" lang="ar" dir="rtl">{source.arabic_title}</p> : null}{source.author || source.publisher || source.edition ? <div className="entity-meta-row">{source.author ? <span className="chip">By {source.author}</span> : null}{source.publisher ? <span className="chip">{source.publisher}</span> : null}{source.edition ? <span className="chip">Edition: {source.edition}</span> : null}</div> : null}</header>
+      <header className="entity-hero"><h1>{source.title}</h1>{source.arabic_title ? <p className="entity-arabic" lang="ar" dir="rtl">{source.arabic_title}</p> : null}{source.author || source.publisher || source.edition ? <div className="entity-meta-row">{source.author ? <span className="chip">By {source.author}</span> : null}{source.publisher ? <span className="chip">{source.publisher}</span> : null}{source.edition ? <span className="chip">Edition: {source.edition}</span> : null}</div> : null}</header>
       <EntityQuoteCollection heading={`Quotes from ${source.title}`} pathname={`/sources/${source.slug}`} filter={{ source: source.slug }} page={page} />
     </div>
   )

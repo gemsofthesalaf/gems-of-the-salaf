@@ -12,7 +12,7 @@ export function QuoteCardActions({ quote, url }: { quote: ShareableQuote; url: s
   async function copy() {
     try {
       await writeClipboard(quoteClipboardText(quote, url))
-      toast('Quote copied with attribution')
+      toast('Copied with source')
     } catch {
       toast('Could not copy — select the text instead')
     }
@@ -40,7 +40,7 @@ export function QuoteCardActions({ quote, url }: { quote: ShareableQuote; url: s
       <button
         type="button"
         className="btn btn-icon"
-        onClick={() => toast(toggleSaved(quote) ? 'Saved to this device' : 'Removed from saved')}
+        onClick={() => toast(toggleSaved(quote) ? 'Saved' : 'Removed from saved')}
         aria-pressed={saved}
         aria-label={saved ? 'Remove from saved' : 'Save quote'}
         title={saved ? 'Remove from saved' : 'Save quote'}

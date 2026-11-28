@@ -1,9 +1,10 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Languages, Search, Send, Shuffle, Users } from 'lucide-react'
-import { QuoteCard } from '@/components/quotes/QuoteCard'
+import { Search, Send } from 'lucide-react'
+import { QuoteCard, Citation } from '@/components/quotes/QuoteCard'
+import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
 import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
-import { TELEGRAM_URL } from '@/lib/site'
+import { absoluteUrl, TELEGRAM_URL } from '@/lib/site'
 
 export const dynamic = 'force-dynamic'
 
@@ -12,88 +13,88 @@ export default async function HomePage() {
   const [result, daily] = await Promise.all([getHomeData(), getQuoteOfTheDay(dayKey)])
   const editorsPick = result.ok && result.data.featured?.featured ? result.data.featured : null
   const top = editorsPick ?? (daily.ok ? daily.data : null) ?? (result.ok ? result.data.featured : null)
-  const latest = result.ok ? result.data.latest.filter((quote) => quote.id !== top?.id).slice(0, 3) : []
+  const latest = result.ok ? result.data.latest.filter((quote) => quote.id !== top?.id).slice(0, 5) : []
+  const topics = result.ok ? result.data.categories : []
+  const sourceTitle = top ? top.source?.title ?? top.book ?? null : null
 
   return (
     <>
-      <section className="home-hero">
-        <div className="home-hero-inner">
-          <div className="home-hero-copy">
-            <span className="hero-eyebrow">Arabic originals · English translations</span>
-            <h1><span className="hero-arabic" lang="ar" dir="rtl">جواهر السلف</span><span className="hero-english">Gems of the Salaf</span></h1>
-            <p>Sayings of the early generations, each with its Arabic text, an English translation, and the scholar and book it comes from.</p>
-            <form action="/quotes" method="get" className="hero-search" role="search">
-              <label htmlFor="home-search" className="sr-only">Search words, scholars, books or topics</label>
-              <Search aria-hidden="true" />
-              <input id="home-search" name="q" type="search" maxLength={200} placeholder="Search the archive…" />
-              <button type="submit">Search</button>
-            </form>
-            <div className="hero-actions">
-              <Link href="/quotes" className="btn btn-dark">All quotes <ArrowRight aria-hidden="true" /></Link>
-              <Link href="/random" className="btn"><Shuffle aria-hidden="true" /> Random gem</Link>
-            </div>
-          </div>
-          {top ? (
-            <div className="hero-quote">
-              <span className="kicker">{editorsPick ? 'Featured' : 'Gem of the day'}</span>
-              <QuoteCard quote={top} showFeatured={false} />
-            </div>
-          ) : null}
-        </div>
+      <section className="home-intro" aria-labelledby="home-title">
+        <h1 id="home-title" className="home-title"><span className="ar" lang="ar" dir="rtl">جواهر السلف</span><span className="en">Gems of the Salaf</span></h1>
+        <p className="home-lede">Sayings of the early Muslims in Arabic and English, each with its scholar and source.</p>
+        <form action="/quotes" method="get" role="search" className="search-field-lg">
+          <label htmlFor="home-search" className="sr-only">Search sayings</label>
+          <Search aria-hidden="true" />
+          <input id="home-search" name="q" type="search" maxLength={200} placeholder="Search a word, scholar or book" autoComplete="off" />
+          <button type="submit">Search</button>
+        </form>
+        {topics.length ? (
+          <p className="home-popular">
+            <span>Topics:</span>
+            {topics.slice(0, 5).map((topic) => <Link key={topic.id} href={`/categories/${topic.slug}`}>{topic.name}</Link>)}
+          </p>
+        ) : null}
       </section>
 
       {!result.ok ? (
-        <section className="home-section"><DataUnavailable message={result.message} /></section>
+        <div className="home-band"><section className="home-section"><DataUnavailable message={result.message} /></section></div>
       ) : (
-        <>
-          <section className="home-section" aria-labelledby="latest-heading">
-            <div className="section-heading">
-              <div><span>Recently added</span><h2 id="latest-heading">Latest quotes</h2></div>
-              <Link href="/quotes" className="link-arrow">All quotes <ArrowRight aria-hidden="true" /></Link>
-            </div>
-            {latest.length ? (
-              <div className="quote-grid">{latest.map((quote) => <QuoteCard key={quote.id} quote={quote} compact />)}</div>
-            ) : top ? null : <EmptyState title="No quotes yet" description="Published quotes will appear here." />}
-          </section>
-
-          {result.data.categories.length ? (
-            <section className="home-section" aria-labelledby="topics-heading">
-              <div className="section-heading">
-                <div><span>Read by theme</span><h2 id="topics-heading">Topics</h2></div>
-                <Link href="/categories" className="link-arrow">All topics <ArrowRight aria-hidden="true" /></Link>
-              </div>
-              <div className="topic-grid">
-                {result.data.categories.map((category) => (
-                  <Link key={category.id} href={`/categories/${category.slug}`} className="topic-tile">
-                    <span>
-                      <strong>{category.name}</strong>
-                      <small>{category.quoteCount.toLocaleString()} {category.quoteCount === 1 ? 'quote' : 'quotes'}</small>
-                    </span>
-                    {category.arabicName ? <span className="topic-arabic" lang="ar" dir="rtl">{category.arabicName}</span> : null}
+        <div className="home-band">
+          <div className="home-section home-columns">
+            <div>
+              {top ? (
+                <section className="reading" aria-labelledby="today-heading">
+                  <h2 id="today-heading" className="reading-label">{editorsPick ? 'Featured saying' : "Today's saying"}</h2>
+                  <Link href={`/quotes/${top.slug}`}>
+                    {top.arabicText ? <p className="reading-arabic" lang="ar" dir="rtl">{top.arabicText}</p> : null}
+                    <p className="reading-english">{top.englishText}</p>
                   </Link>
-                ))}
-              </div>
-            </section>
-          ) : null}
+                  <div className="reading-foot">
+                    <Citation scholarName={top.scholar.name} scholarSlug={top.scholar.slug} deathYear={top.scholar.deathYear} sourceTitle={sourceTitle} />
+                    <div className="quote-row-actions">
+                      <QuoteCardActions quote={{ slug: top.slug, arabicText: top.arabicText, englishText: top.englishText, scholarName: top.scholar.name, scholarSlug: top.scholar.slug, sourceTitle }} url={absoluteUrl(`/quotes/${top.slug}`)} />
+                    </div>
+                  </div>
+                </section>
+              ) : null}
 
-          <section className="home-section" aria-labelledby="explore-heading">
-            <div className="section-heading"><div><span>Explore</span><h2 id="explore-heading">Browse the archive</h2></div></div>
-            <div className="explore-grid">
-              <Link href="/scholars" className="explore-tile"><Users aria-hidden="true" /><strong>Scholars</strong><span>Every person quoted, with their sayings.</span></Link>
-              <Link href="/sources" className="explore-tile"><BookOpen aria-hidden="true" /><strong>Sources</strong><span>The books each quote is taken from.</span></Link>
-              <Link href="/translators" className="explore-tile"><Languages aria-hidden="true" /><strong>Translators</strong><span>Who rendered each quote into English.</span></Link>
+              <section aria-labelledby="latest-heading" className={top ? 'home-latest' : undefined}>
+                <div className="section-head">
+                  <h2 id="latest-heading">Recently added</h2>
+                  <Link href="/quotes" className="text-link">All sayings</Link>
+                </div>
+                {latest.length ? (
+                  <div className="quote-list">{latest.map((quote) => <QuoteCard key={quote.id} quote={quote} compact />)}</div>
+                ) : top ? null : <EmptyState title="No sayings yet" description="Published sayings will appear here." />}
+              </section>
             </div>
-          </section>
-        </>
+
+            {topics.length ? (
+              <aside aria-labelledby="topics-heading">
+                <div className="section-head">
+                  <h2 id="topics-heading">Topics</h2>
+                  <Link href="/categories" className="text-link">All topics</Link>
+                </div>
+                <ul className="topic-index">
+                  {topics.map((topic) => (
+                    <li key={topic.id}>
+                      <Link href={`/categories/${topic.slug}`}>
+                        <span className="ti-name">{topic.name}</span>
+                        {topic.arabicName ? <span className="ti-ar" lang="ar" dir="rtl">{topic.arabicName}</span> : null}
+                        <span className="ti-count">{topic.quoteCount.toLocaleString()}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            ) : null}
+          </div>
+        </div>
       )}
 
-      <section className="telegram-band" aria-labelledby="telegram-heading">
-        <div>
-          <h2 id="telegram-heading">A gem every day</h2>
-          <p>Follow the Telegram channel for new quotes as they are added.</p>
-        </div>
-        <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn"><Send aria-hidden="true" /> Join on Telegram</a>
-      </section>
+      <p className="telegram-line">
+        <Send aria-hidden="true" /> New sayings are posted daily on <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">our Telegram channel</a>.
+      </p>
     </>
   )
 }

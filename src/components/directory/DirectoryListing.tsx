@@ -48,7 +48,6 @@ export async function DirectoryListing({
   return (
     <div className="page-shell">
       <header className="page-header">
-        <span className="page-kicker">Browse</span>
         <h1>{title}</h1>
         <p>{description}</p>
       </header>

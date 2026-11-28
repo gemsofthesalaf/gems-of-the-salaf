@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Amiri, Inter, Playfair_Display } from 'next/font/google'
+import { IBM_Plex_Sans, Noto_Naskh_Arabic, Source_Serif_4 } from 'next/font/google'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { MobileTabBar } from '@/components/layout/MobileTabBar'
@@ -9,9 +9,10 @@ import { JsonLd } from '@/components/common/JsonLd'
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_ARABIC } from '@/lib/site'
 import './globals.css'
 
-const inter = Inter({ variable: '--font-inter', subsets: ['latin'], display: 'swap' })
-const playfair = Playfair_Display({ variable: '--font-playfair', subsets: ['latin'], display: 'swap' })
-const amiri = Amiri({ variable: '--font-amiri', weight: ['400', '700'], subsets: ['arabic', 'latin'], display: 'swap' })
+// UI sans, English reading serif, Arabic Naskh: three roles, three clearly different faces.
+const uiFont = IBM_Plex_Sans({ variable: '--font-ui', weight: ['400', '500', '600'], subsets: ['latin'], display: 'swap' })
+const textFont = Source_Serif_4({ variable: '--font-text', subsets: ['latin'], display: 'swap' })
+const arabicFont = Noto_Naskh_Arabic({ variable: '--font-naskh', weight: ['400', '500', '600', '700'], subsets: ['arabic'], display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl('/')),
@@ -37,13 +38,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 }
 
-export const viewport: Viewport = {
-  colorScheme: 'light dark',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f7f4ee' },
-    { media: '(prefers-color-scheme: dark)', color: '#14120f' },
-  ],
-}
+export const viewport: Viewport = { colorScheme: 'light', themeColor: '#ffffff' }
 
 // Applied before paint so a saved theme or Arabic text size never flashes.
 const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark'||t==='light')d.dataset.theme=t;var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
@@ -64,7 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   }
 
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} ${amiri.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${uiFont.variable} ${textFont.variable} ${arabicFont.variable}`} suppressHydrationWarning>
       <body>
         {/* In <body>, not <head>: hosts such as Netlify inject comments into <head>, which breaks hydration. */}
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />

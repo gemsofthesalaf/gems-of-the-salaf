@@ -42,7 +42,7 @@ export default async function QuoteDetailPage({ params }: Props) {
   if (!result.ok) return <div className="page-shell"><DataUnavailable message={result.message} headingLevel={1} /></div>
   if (!result.data) notFound()
   const quote = result.data
-  const [related, adjacent] = await Promise.all([getRelatedQuotes(quote, 3), getAdjacentQuotes(quote)])
+  const [related, adjacent] = await Promise.all([getRelatedQuotes(quote, 4), getAdjacentQuotes(quote)])
   const canonicalUrl = absoluteUrl(`/quotes/${quote.slug}`)
   const externalReference = quote.externalReference && /^https?:\/\//i.test(quote.externalReference) ? quote.externalReference : null
   const sourceTitle = quote.source?.title ?? quote.book ?? null
@@ -63,7 +63,7 @@ export default async function QuoteDetailPage({ params }: Props) {
   return (
     <div className="page-shell">
       <JsonLd value={schema} />
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Quotes', href: '/quotes' }, { label: quote.scholar.english_name }]} />
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Sayings', href: '/quotes' }, { label: quote.scholar.english_name }]} />
 
       <article className="quote-detail">
         <h1 className="sr-only">Quote by {quote.scholar.english_name}</h1>
@@ -71,9 +71,8 @@ export default async function QuoteDetailPage({ params }: Props) {
         <blockquote className="detail-english">{quote.englishText}</blockquote>
         <p className="quote-byline">
           <Link href={`/scholars/${quote.scholar.slug}`}>{quote.scholar.english_name}</Link>
-          {quote.scholar.arabic_name ? <span className="byline-arabic" lang="ar" dir="rtl">{quote.scholar.arabic_name}</span> : null}
-          {quote.scholar.death_year ? <span>d. {quote.scholar.death_year}</span> : null}
-          {sourceTitle ? <span className="byline-source">{quote.source ? <Link href={`/sources/${quote.source.slug}`}>{sourceTitle}</Link> : sourceTitle}{citation ? `, ${citation}` : ''}</span> : null}
+          {quote.scholar.death_year ? ` (d. ${quote.scholar.death_year})` : ''}
+          {sourceTitle ? <span className="byline-source">{quote.source ? <Link href={`/sources/${quote.source.slug}`}>{sourceTitle}</Link> : <cite>{sourceTitle}</cite>}{citation ? `, ${citation}` : ''}</span> : null}
         </p>
         <QuoteActions
           quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.english_name, scholarSlug: quote.scholar.slug, sourceTitle }}
@@ -86,7 +85,7 @@ export default async function QuoteDetailPage({ params }: Props) {
           {adjacent.data.newer ? (
             <Link href={`/quotes/${adjacent.data.newer.slug}`} rel="prev"><small><ArrowLeft aria-hidden="true" /> Newer</small><span>{adjacent.data.newer.scholarName}</span></Link>
           ) : <span />}
-          <Link href="/random" className="pager-random"><small><Shuffle aria-hidden="true" /> Random gem</small></Link>
+          <Link href="/random" className="pager-random"><small><Shuffle aria-hidden="true" /> Random</small></Link>
           {adjacent.data.older ? (
             <Link href={`/quotes/${adjacent.data.older.slug}`} rel="next" className="pager-next"><small>Older <ArrowRight aria-hidden="true" /></small><span>{adjacent.data.older.scholarName}</span></Link>
           ) : <span />}
@@ -94,7 +93,7 @@ export default async function QuoteDetailPage({ params }: Props) {
       ) : null}
 
       <section className="metadata-panel" aria-labelledby="record-heading">
-        <h2 id="record-heading">Source details</h2>
+        <h2 id="record-heading">Reference</h2>
         <dl className="metadata-grid">
           <MetadataItem icon={<UserRound />} label="Scholar">
             <Link href={`/scholars/${quote.scholar.slug}`}>{quote.scholar.english_name}</Link>
@@ -130,8 +129,8 @@ export default async function QuoteDetailPage({ params }: Props) {
 
       {related.ok && related.data.length ? (
         <section className="related-section" aria-labelledby="related-heading">
-          <div className="section-heading"><div><span>Keep reading</span><h2 id="related-heading">Related quotes</h2></div></div>
-          <div className="quote-grid">{related.data.map((item) => <QuoteCard key={item.id} quote={item} compact showFeatured={false} />)}</div>
+          <div className="section-heading"><div><span>Keep reading</span><h2 id="related-heading">Related sayings</h2></div></div>
+          <div className="quote-list">{related.data.map((item) => <QuoteCard key={item.id} quote={item} compact />)}</div>
         </section>
       ) : null}
     </div>

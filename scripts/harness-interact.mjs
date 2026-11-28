@@ -143,7 +143,7 @@ await check('mobile: Filters button reveals filters', async () => {
 await check('mobile: menu opens and marks current page', async () => {
   await m.getByRole('button', { name: 'Open navigation menu' }).click()
   const current = await m.locator('.mobile-nav-links [aria-current="page"]').innerText()
-  assert(current.includes('Quotes'), current)
+  assert(current.includes('Sayings'), current)
 })
 
 await browser.close()

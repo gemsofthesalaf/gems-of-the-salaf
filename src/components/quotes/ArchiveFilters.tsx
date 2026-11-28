@@ -11,7 +11,7 @@ type FilterParam = 'scholar' | 'category' | 'source' | 'translator' | 'tag'
 const FIELDS: Array<{ key: keyof QuoteFilterOptions; param: FilterParam; label: string; all: string }> = [
   { key: 'scholars', param: 'scholar', label: 'Scholar', all: 'All scholars' },
   { key: 'categories', param: 'category', label: 'Topic', all: 'All topics' },
-  { key: 'sources', param: 'source', label: 'Source', all: 'All sources' },
+  { key: 'sources', param: 'source', label: 'Book', all: 'All books' },
   { key: 'translators', param: 'translator', label: 'Translator', all: 'All translators' },
   { key: 'tags', param: 'tag', label: 'Tag', all: 'All tags' },
 ]
@@ -48,7 +48,7 @@ export function ArchiveFilters({ options, values, activeCount }: { options: Quot
         <label htmlFor="archive-search" className="sr-only">Search quotes</label>
         <div className="search-input-wrap">
           <Search aria-hidden="true" />
-          <input id="archive-search" name="q" type="search" maxLength={200} key={values.q} defaultValue={values.q} placeholder="Search quotes…" />
+          <input id="archive-search" name="q" type="search" maxLength={200} key={values.q} defaultValue={values.q} placeholder="Search sayings…" />
         </div>
         <button type="submit" className="btn btn-primary">Search</button>
         <button type="button" className="btn filter-toggle" aria-expanded={open} aria-controls="filter-grid" onClick={() => setOpen((value) => !value)}>

@@ -35,7 +35,7 @@ export default async function TranslatorPage({ params, searchParams }: Props) {
     <div className="page-shell">
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Translators', href: '/translators' }, { label: translator.name }]} />
-      <header className="entity-hero"><span className="kicker">Translator</span><h1>{translator.name}</h1>{translator.bio ? <p className="entity-description">{translator.bio}</p> : null}</header>
+      <header className="entity-hero"><h1>{translator.name}</h1>{translator.bio ? <p className="entity-description">{translator.bio}</p> : null}</header>
       <EntityQuoteCollection heading={`Translated by ${translator.name}`} pathname={`/translators/${translator.slug}`} filter={{ translator: translator.slug }} page={page} />
     </div>
   )

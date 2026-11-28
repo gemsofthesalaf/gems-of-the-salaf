@@ -8,7 +8,6 @@ export default function NotFound() {
   return (
     <div className="page-shell status-page">
       <SearchX aria-hidden="true" />
-      <span className="kicker">404</span>
       <h1>This page could not be found.</h1>
       <p>The link may be old, or the quote may have been moved.</p>
       <div className="button-row">

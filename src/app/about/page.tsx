@@ -16,7 +16,6 @@ export default function AboutPage() {
     <div className="page-shell prose-page">
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} />
       <header className="page-header">
-        <span className="page-kicker">About</span>
         <h1>Gems of the Salaf</h1>
         <p>A searchable home for sayings of the early generations, so they can be found again, read in full and shared with their source.</p>
       </header>
