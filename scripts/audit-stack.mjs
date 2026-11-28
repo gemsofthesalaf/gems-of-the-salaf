@@ -15,7 +15,8 @@ const db = new PGlite({ extensions: { pg_trgm, unaccent } })
 await db.exec(`CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role BYPASSRLS;
   GRANT USAGE ON SCHEMA public TO anon,authenticated,service_role;
   ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon,authenticated,service_role;`)
-for (const file of readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort())
+// HARNESS_MIGRATIONS_THROUGH=005 simulates a database that has not run later migrations yet.
+for (const file of readdirSync('supabase/migrations').filter(f => f.endsWith('.sql') && f.slice(0, 3) <= (process.env.HARNESS_MIGRATIONS_THROUGH || '999')).sort())
   await db.exec(readFileSync(resolve('supabase/migrations',file),'utf8'))
 await db.query("INSERT INTO admins(email,password_hash) VALUES($1,$2)", ['audit@example.test', await bcrypt.hash('LocalAudit-Password-Only!',12)])
 await db.exec(sampleSeedSql())

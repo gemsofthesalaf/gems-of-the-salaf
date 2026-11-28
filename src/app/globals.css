@@ -519,3 +519,6 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .directory-arabic,.entity-arabic { text-align:left; }
 /* Comfortable reading measure for lists of sayings on wide screens. */
 .quote-list,.archive-filters,.results-heading-row,.active-filters,.pagination { max-width:780px; }
+/* Citation number: quiet, tabular, always last in the citation line. */
+.ref-no { margin-left:.6rem; color:var(--slate); font-size:.85em; font-variant-numeric:tabular-nums; letter-spacing:.02em; white-space:nowrap; }
+.quote-byline .ref-no { margin-left:.5rem; }

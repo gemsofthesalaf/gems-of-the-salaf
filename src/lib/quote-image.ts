@@ -1,4 +1,4 @@
-import { attributionLine, type ShareableQuote } from '@/lib/quote-text'
+import { attributionLine, formatRef, type ShareableQuote } from '@/lib/quote-text'
 
 const WIDTH = 1080
 const HEIGHT = 1350
@@ -114,7 +114,7 @@ export async function renderQuoteImage(quote: ShareableQuote): Promise<Blob> {
   }
   ctx.fillStyle = '#1b2a4a'
   ctx.font = `600 22px ${sansFont}`
-  ctx.fillText('gemsofthesalaf.com', PAD, HEIGHT - 72)
+  ctx.fillText(['gemsofthesalaf.com', formatRef(quote.refNo)].filter(Boolean).join('   '), PAD, HEIGHT - 72)
 
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Image failed'))), 'image/png'))
 }

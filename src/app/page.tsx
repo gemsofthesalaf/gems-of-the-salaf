@@ -50,9 +50,9 @@ export default async function HomePage() {
                     <p className="reading-english">{top.englishText}</p>
                   </Link>
                   <div className="reading-foot">
-                    <Citation scholarName={top.scholar.name} scholarSlug={top.scholar.slug} deathYear={top.scholar.deathYear} sourceTitle={sourceTitle} />
+                    <Citation scholarName={top.scholar.name} scholarSlug={top.scholar.slug} deathYear={top.scholar.deathYear} sourceTitle={sourceTitle} refNo={top.refNo} />
                     <div className="quote-row-actions">
-                      <QuoteCardActions quote={{ slug: top.slug, arabicText: top.arabicText, englishText: top.englishText, scholarName: top.scholar.name, scholarSlug: top.scholar.slug, sourceTitle }} url={absoluteUrl(`/quotes/${top.slug}`)} />
+                      <QuoteCardActions quote={{ slug: top.slug, arabicText: top.arabicText, englishText: top.englishText, scholarName: top.scholar.name, scholarSlug: top.scholar.slug, sourceTitle, refNo: top.refNo }} url={absoluteUrl(`/quotes/${top.slug}`)} />
                     </div>
                   </div>
                 </section>

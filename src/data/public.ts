@@ -60,6 +60,8 @@ export type QuoteListItem = {
   scholar: { id: string; name: string; slug: string; deathYear: string | null }
   source: { id: string; title: string; slug: string } | null
   translator: { id: string; name: string; slug: string } | null
+  /** Permanent citation number (shown as GS-0001); null until migration 006 is applied. */
+  refNo?: number | null
 }
 
 export type QuoteSearchResult = {
@@ -94,6 +96,28 @@ function mapSearchRow(row: SearchQuoteRow): QuoteListItem {
       ? { id: row.translator_id, name: row.translator_name, slug: row.translator_slug }
       : null,
   }
+}
+
+/**
+ * Adds permanent citation numbers in one small query. If migration 006 has not been
+ * applied yet the column does not exist; the query fails and numbers simply stay hidden.
+ */
+async function withRefNumbers<T extends { id: string; refNo?: number | null }>(client: SupabaseClient<Database>, items: T[]): Promise<T[]> {
+  if (!items.length) return items
+  const { data, error } = await client.from('quotes').select('id,ref_no').eq('status', 'published').in('id', items.map((item) => item.id))
+  if (error || !Array.isArray(data)) return items
+  const numbers = new Map((data as unknown as Array<{ id: string; ref_no: number | null }>).map((row) => [row.id, row.ref_no]))
+  return items.map((item) => ({ ...item, refNo: numbers.get(item.id) ?? null }))
+}
+
+/** Finds a published quote by its permanent number (GS-0142 -> 142). */
+export function getQuoteSlugByRef(refNo: number): Promise<DataResult<string | null>> {
+  return withPublicClient(async (client) => {
+    if (!Number.isSafeInteger(refNo) || refNo < 1) return null
+    const { data, error } = await client.from('quotes').select('slug').eq('status', 'published').eq('ref_no' as 'slug', refNo as unknown as string).maybeSingle()
+    if (error) return null
+    return (data as { slug: string } | null)?.slug ?? null
+  })
 }
 
 async function runQuoteSearch(
@@ -140,7 +164,7 @@ async function runQuoteSearch(
   }
 
   return {
-    items: rows.map(mapSearchRow),
+    items: await withRefNumbers(client, rows.map(mapSearchRow)),
     total,
     page: params.page,
     pageSize,
@@ -267,6 +291,7 @@ export type QuoteDetail = {
   translator: QuoteDetailRow['translators']
   categories: Array<{ id: string; name: string; slug: string }>
   tags: Array<{ id: string; name: string; slug: string }>
+  refNo?: number | null
 }
 
 function mapQuoteDetail(row: QuoteDetailRow): QuoteDetail | null {
@@ -311,7 +336,8 @@ export const getQuoteBySlug = cache(async (slug: string): Promise<DataResult<Quo
       .eq('status', 'published')
       .maybeSingle()
     assertNoError(error)
-    return data ? mapQuoteDetail(data as unknown as QuoteDetailRow) : null
+    const quote = data ? mapQuoteDetail(data as unknown as QuoteDetailRow) : null
+    return quote ? (await withRefNumbers(client, [quote]))[0] : null
   }),
 )
 
@@ -476,12 +502,13 @@ function getFeaturedQuote(): Promise<DataResult<QuoteListItem | null>> {
     if (!data) return null
     const row = data as unknown as FeaturedQuoteRow
     if (!row.scholars) return null
-    return {
+    const [item] = await withRefNumbers(client, [{
       id: row.id, slug: row.slug, arabicText: row.arabic_text, englishText: row.english_text,
       book: row.book, featured: row.featured, publishedAt: row.published_at,
       scholar: { id: row.scholars.id, name: row.scholars.english_name, slug: row.scholars.slug, deathYear: row.scholars.death_year },
       source: row.sources, translator: row.translators,
-    }
+    } as QuoteListItem])
+    return item
   })
 }
 

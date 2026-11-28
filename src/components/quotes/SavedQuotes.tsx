@@ -37,7 +37,7 @@ export function SavedQuotes() {
                 <p className="quote-english">{quote.englishText}</p>
               </Link>
               <footer className="quote-row-foot">
-                <Citation scholarName={quote.scholarName} scholarSlug={quote.scholarSlug} sourceTitle={quote.sourceTitle} />
+                <Citation scholarName={quote.scholarName} scholarSlug={quote.scholarSlug} sourceTitle={quote.sourceTitle} refNo={quote.refNo} />
                 <div className="quote-row-actions">
                   <button type="button" className="btn btn-icon" aria-label="Copy quote" title="Copy quote" onClick={async () => {
                     try { await writeClipboard(quoteClipboardText(quote, new URL(href, window.location.origin).toString())); toast('Copied with source') } catch { toast('Could not copy') }

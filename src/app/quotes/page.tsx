@@ -5,7 +5,8 @@ import { X } from 'lucide-react'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
 import { Pagination } from '@/components/common/Pagination'
-import { getQuoteFilterOptions, searchQuotes } from '@/data/cached'
+import { getQuoteFilterOptions, getQuoteSlugByRef, searchQuotes } from '@/data/cached'
+import { parseRef } from '@/lib/quote-text'
 import { ArchiveFilters } from '@/components/quotes/ArchiveFilters'
 import type { QuoteFilterOptions } from '@/data/public'
 import { parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation'
@@ -29,6 +30,12 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
   const rawParams = await searchParams
   const params = parseQuoteSearchParams(rawParams)
   if (hasNonCanonicalSearchParams(rawParams, params)) redirect(buildQuoteUrl(params))
+  // Typing a citation number (e.g. GS-0142) goes straight to that saying.
+  const refNo = parseRef(params.q)
+  if (refNo) {
+    const match = await getQuoteSlugByRef(refNo)
+    if (match.ok && match.data) redirect(`/quotes/${match.data}`)
+  }
   const [quotes, filters] = await Promise.all([searchQuotes(params), getQuoteFilterOptions()])
 
   if (quotes.ok && quotes.data.total > 0 && params.page > quotes.data.totalPages) {

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Languages, Shuffle, Tags, UserRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Hash, Languages, Shuffle, Tags, UserRound } from 'lucide-react'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
@@ -10,6 +10,7 @@ import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
+import { formatRef } from '@/lib/quote-text'
 
 export const dynamic = 'force-dynamic'
 
@@ -73,9 +74,10 @@ export default async function QuoteDetailPage({ params }: Props) {
           <Link href={`/scholars/${quote.scholar.slug}`}>{quote.scholar.english_name}</Link>
           {quote.scholar.death_year ? ` (d. ${quote.scholar.death_year})` : ''}
           {sourceTitle ? <span className="byline-source">{quote.source ? <Link href={`/sources/${quote.source.slug}`}>{sourceTitle}</Link> : <cite>{sourceTitle}</cite>}{citation ? `, ${citation}` : ''}</span> : null}
+          {formatRef(quote.refNo) ? <span className="ref-no">{formatRef(quote.refNo)}</span> : null}
         </p>
         <QuoteActions
-          quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.english_name, scholarSlug: quote.scholar.slug, sourceTitle }}
+          quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.english_name, scholarSlug: quote.scholar.slug, sourceTitle, refNo: quote.refNo }}
           canonicalUrl={canonicalUrl}
         />
       </article>
@@ -95,6 +97,12 @@ export default async function QuoteDetailPage({ params }: Props) {
       <section className="metadata-panel" aria-labelledby="record-heading">
         <h2 id="record-heading">Reference</h2>
         <dl className="metadata-grid">
+          {formatRef(quote.refNo) ? (
+            <MetadataItem icon={<Hash />} label="Citation no.">
+              <span>{formatRef(quote.refNo)}</span>
+              <small>Short link: {absoluteUrl(`/gs/${quote.refNo}`).replace(/^https?:\/\//, '')}</small>
+            </MetadataItem>
+          ) : null}
           <MetadataItem icon={<UserRound />} label="Scholar">
             <Link href={`/scholars/${quote.scholar.slug}`}>{quote.scholar.english_name}</Link>
             {quote.scholar.arabic_name ? <small lang="ar" dir="rtl">{quote.scholar.arabic_name}</small> : null}

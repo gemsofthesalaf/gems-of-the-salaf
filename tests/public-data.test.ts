@@ -73,6 +73,9 @@ beforeEach(() => {
   }))
 })
 
+// Search pages also make one citation-number lookup; these tests count only the search RPC calls.
+const rpcRequests = () => requests.filter(({ url }) => url.pathname.includes('/rpc/'))
+
 describe('public search pagination', () => {
   it('fills pages under a low PostgREST cap without skipping rows', async () => {
     cap = 2
@@ -80,8 +83,8 @@ describe('public search pagination', () => {
     const result = await searchQuotes({ q: 'علم', scholar: 'scholar', tag: 'tag', sort: 'oldest', page: 2 }, 5)
     expect(result).toMatchObject({ ok: true, data: { total: 11, page: 2, pageSize: 5, totalPages: 3 } })
     if (result.ok) expect(result.data.items.map(row => row.id)).toEqual(['000005', '000006', '000007', '000008', '000009'])
-    expect(requests.map(({ init }) => JSON.parse(String(init?.body)).p_offset)).toEqual([5, 7, 9])
-    for (const { init } of requests) expect(JSON.parse(String(init?.body))).toMatchObject({ p_search: 'علم', p_scholar_slug: 'scholar', p_tag_slug: 'tag', p_sort: 'oldest' })
+    expect(rpcRequests().map(({ init }) => JSON.parse(String(init?.body)).p_offset)).toEqual([5, 7, 9])
+    for (const { init } of rpcRequests()) expect(JSON.parse(String(init?.body))).toMatchObject({ p_search: 'علم', p_scholar_slug: 'scholar', p_tag_slug: 'tag', p_sort: 'oldest' })
   })
 
   it('recovers the total for an empty out-of-range search page', async () => {
@@ -95,7 +98,7 @@ describe('public search pagination', () => {
     const result = await searchQuotes({ q: '', sort: 'latest', page: 2 }, 5)
     expect(result).toMatchObject({ ok: true, data: { total: 7, totalPages: 2 } })
     if (result.ok) expect(result.data.items.map(row => row.id)).toEqual(['000005', '000006'])
-    expect(requests).toHaveLength(1)
+    expect(rpcRequests()).toHaveLength(1)
   })
 
   it('handles an empty search without a count-bearing row', async () => {
