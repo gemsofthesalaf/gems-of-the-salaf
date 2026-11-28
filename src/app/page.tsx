@@ -29,7 +29,7 @@ export default async function HomePage() {
               <button type="submit">Search</button>
             </form>
             <div className="hero-actions">
-              <Link href="/quotes" className="btn btn-dark">Browse all quotes <ArrowRight aria-hidden="true" /></Link>
+              <Link href="/quotes" className="btn btn-dark">All quotes <ArrowRight aria-hidden="true" /></Link>
               <Link href="/random" className="btn"><Shuffle aria-hidden="true" /> Random gem</Link>
             </div>
           </div>

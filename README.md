@@ -85,6 +85,7 @@ npm run harness:db      # terminal 1: PGlite + PostgREST on :55434, seeded from 
 npm run harness:dev     # terminal 2: Next.js on http://127.0.0.1:3100 against that database
 npm run harness:shots   # full-page screenshots of every public route (desktop + mobile) into .harness/shots
 npm run harness:check   # end-to-end interaction checks (search, filters, copy, save, image, theme, mobile)
+npm run harness:mobile  # 7 phone profiles (iPhone SE to 15 Pro Max, Galaxy S8/S24, Pixel 7): tap targets, text size, clipping
 ```
 
 Screenshots include load time, horizontal-overflow and console-error reports. Output lives in `.harness/` (git-ignored).

@@ -32,14 +32,16 @@ export function SavedQuotes() {
           return (
             <article key={quote.slug} className="quote-card">
               <header className="quote-card-header">
-                {quote.scholarSlug ? <Link href={`/scholars/${quote.scholarSlug}`} className="quote-scholar">{quote.scholarName}</Link> : <span className="quote-scholar">{quote.scholarName}</span>}
+                <div className="quote-card-who">
+                  {quote.scholarSlug ? <Link href={`/scholars/${quote.scholarSlug}`} className="quote-scholar">{quote.scholarName}</Link> : <span className="quote-scholar">{quote.scholarName}</span>}
+                  {quote.sourceTitle ? <span className="quote-meta">{quote.sourceTitle}</span> : null}
+                </div>
               </header>
               <Link href={href} className="quote-card-body">
                 {quote.arabicText ? <p dir="rtl" lang="ar" className="quote-arabic">{quote.arabicText}</p> : null}
                 <p className="quote-english">{quote.englishText}</p>
               </Link>
               <footer className="quote-card-footer">
-                {quote.sourceTitle ? <div className="quote-source-line"><span>{quote.sourceTitle}</span></div> : null}
                 <div className="quote-card-controls">
                   <button type="button" className="btn btn-icon" aria-label="Copy quote" title="Copy quote" onClick={async () => {
                     try { await writeClipboard(quoteClipboardText(quote, new URL(href, window.location.origin).toString())); toast('Quote copied with attribution') } catch { toast('Could not copy') }

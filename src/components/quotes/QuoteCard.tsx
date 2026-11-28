@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Sparkles } from 'lucide-react'
+import { ArrowRight, Sparkles } from 'lucide-react'
 import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
 import { Highlight } from '@/components/quotes/Highlight'
 import type { QuoteListItem } from '@/data/public'
@@ -19,13 +19,14 @@ export function QuoteCard({
 }) {
   const href = `/quotes/${quote.slug}`
   const sourceTitle = quote.source?.title ?? quote.book ?? null
+  const meta = [quote.scholar.deathYear ? `d. ${quote.scholar.deathYear}` : null, sourceTitle].filter(Boolean).join(' · ')
 
   return (
     <article className={cn('quote-card', compact && 'is-compact')}>
       <header className="quote-card-header">
-        <div>
+        <div className="quote-card-who">
           <Link href={`/scholars/${quote.scholar.slug}`} className="quote-scholar">{quote.scholar.name}</Link>
-          {quote.scholar.deathYear ? <span className="quote-death-year">d. {quote.scholar.deathYear}</span> : null}
+          {meta ? <span className="quote-meta">{meta}</span> : null}
         </div>
         {showFeatured && quote.featured ? <span className="featured-label"><Sparkles aria-hidden="true" /> Featured</span> : null}
       </header>
@@ -38,12 +39,6 @@ export function QuoteCard({
       </Link>
 
       <footer className="quote-card-footer">
-        {sourceTitle ? (
-          <div className="quote-source-line">
-            <BookOpen aria-hidden="true" />
-            {quote.source ? <Link href={`/sources/${quote.source.slug}`}>{quote.source.title}</Link> : <span>{sourceTitle}</span>}
-          </div>
-        ) : null}
         <div className="quote-card-controls">
           <QuoteCardActions
             quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.name, scholarSlug: quote.scholar.slug, sourceTitle }}

@@ -73,7 +73,7 @@ export default async function QuoteDetailPage({ params }: Props) {
           <Link href={`/scholars/${quote.scholar.slug}`}>{quote.scholar.english_name}</Link>
           {quote.scholar.arabic_name ? <span className="byline-arabic" lang="ar" dir="rtl">{quote.scholar.arabic_name}</span> : null}
           {quote.scholar.death_year ? <span>d. {quote.scholar.death_year}</span> : null}
-          {sourceTitle ? <span>· {quote.source ? <Link href={`/sources/${quote.source.slug}`}>{sourceTitle}</Link> : sourceTitle}{citation ? `, ${citation}` : ''}</span> : null}
+          {sourceTitle ? <span className="byline-source">{quote.source ? <Link href={`/sources/${quote.source.slug}`}>{sourceTitle}</Link> : sourceTitle}{citation ? `, ${citation}` : ''}</span> : null}
         </p>
         <QuoteActions
           quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.english_name, scholarSlug: quote.scholar.slug, sourceTitle }}

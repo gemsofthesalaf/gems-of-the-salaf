@@ -65,10 +65,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
 
   return (
     <html lang="en" className={`${inter.variable} ${playfair.variable} ${amiri.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
-      </head>
       <body>
+        {/* In <body>, not <head>: hosts such as Netlify inject comments into <head>, which breaks hydration. */}
+        <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <JsonLd value={websiteSchema} />
         <Header />

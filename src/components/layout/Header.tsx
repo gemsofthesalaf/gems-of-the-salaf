@@ -63,7 +63,7 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="icon-circle" onClick={() => setSearchOpen(true)} aria-label="Search the archive (press /)">
+          <button type="button" className="icon-circle header-search" onClick={() => setSearchOpen(true)} aria-label="Search the archive (press /)">
             <Search aria-hidden="true" />
           </button>
           <ThemeToggle />
@@ -125,14 +125,14 @@ function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (op
           >
             <Search aria-hidden="true" />
             <label htmlFor="dialog-search" className="sr-only">Search words, scholars, books or topics</label>
-            <input id="dialog-search" name="q" type="search" maxLength={200} autoFocus autoComplete="off" placeholder="Search words, scholars, books or topics…" />
+            <input id="dialog-search" name="q" type="search" maxLength={200} autoFocus autoComplete="off" placeholder="Search quotes…" />
             <button type="submit" className="btn btn-primary">Search</button>
           </form>
           <div className="search-dialog-hints">
             <Dialog.Close asChild><Link href="/random"><Shuffle aria-hidden="true" /> Random gem</Link></Dialog.Close>
             <Dialog.Close asChild><Link href="/categories">Browse topics</Link></Dialog.Close>
             <Dialog.Close asChild><Link href="/scholars">Browse scholars</Link></Dialog.Close>
-            <span style={{ marginLeft: 'auto' }}>Press <kbd>/</kbd> anywhere to search</span>
+            <span className="search-shortcut-hint">Press <kbd>/</kbd> anywhere to search</span>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

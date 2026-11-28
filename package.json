@@ -13,7 +13,8 @@
     "harness:db": "node scripts/audit-stack.mjs",
     "harness:dev": "node scripts/audit-next.mjs dev",
     "harness:shots": "node scripts/harness-shots.mjs",
-    "harness:check": "node scripts/harness-interact.mjs"
+    "harness:check": "node scripts/harness-interact.mjs",
+    "harness:mobile": "node scripts/harness-mobile.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",
