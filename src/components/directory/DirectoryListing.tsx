@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { ArrowRight, Search } from 'lucide-react'
 import { DataUnavailable, EmptyState } from '@/components/common/DataState'
+import { Monogram } from '@/components/brand/Monogram'
 import { Pagination } from '@/components/common/Pagination'
 import { getDirectory } from '@/data/cached'
 
@@ -10,13 +11,13 @@ type DirectoryKind = 'scholars' | 'categories' | 'sources' | 'translators'
 const singular: Record<DirectoryKind, string> = {
   scholars: 'scholar',
   categories: 'topic',
-  sources: 'source',
+  sources: 'book',
   translators: 'translator',
 }
 const plural: Record<DirectoryKind, string> = {
   scholars: 'scholars',
   categories: 'topics',
-  sources: 'sources',
+  sources: 'books',
   translators: 'translators',
 }
 
@@ -72,14 +73,15 @@ export async function DirectoryListing({
           {result.data.items.length ? (
             <div className="directory-grid">
               {result.data.items.map((item) => (
-                <Link key={item.id} href={`/${kind}/${item.slug}`} className="directory-card">
+                <Link key={item.id} href={`/${kind}/${item.slug}`} className={kind === 'scholars' ? 'directory-card has-monogram' : 'directory-card'}>
+                  {kind === 'scholars' ? <Monogram arabicName={item.arabicName} name={item.name} /> : null}
                   <div>
                     <h3>{item.name}</h3>
                     {item.arabicName ? <p lang="ar" dir="rtl" className="directory-arabic">{item.arabicName}</p> : null}
                     {item.secondary ? <p className="directory-secondary">{item.secondary}</p> : null}
                   </div>
                   {item.description ? <p className="directory-description">{item.description}</p> : null}
-                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'saying' : 'sayings'}</span><span>Read <ArrowRight aria-hidden="true" /></span></footer>
+                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'saying' : 'sayings'}</span><span aria-hidden="true"><ArrowRight /></span></footer>
                 </Link>
               ))}
             </div>

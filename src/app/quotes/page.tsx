@@ -48,18 +48,33 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
   const filterOptions = filters.ok ? filters.data : null
   const chips = activeFilterChips(params, filterOptions)
   const hasFilters = Boolean(params.q) || chips.length > 0
+  // YouTube-style topic chips: every topic that has sayings for the current search.
+  const topicChips = (filterOptions?.categories ?? [])
+    .map((topic) => ({ slug: topic.slug, label: topic.label, count: counts?.category ? counts.category[topic.slug] ?? 0 : null }))
+    .filter((topic) => topic.count === null || topic.count > 0 || topic.slug === params.category)
 
   return (
-    <div className="page-shell">
+    <div className="page-shell archive-page">
       <header className="page-header">
         <h1>Sayings</h1>
-        <p>Search by words in Arabic or English, or narrow by scholar, topic, book, translator or tag.</p>
+        <p>Search in Arabic or English, or narrow by scholar, topic, book, translator or tag.</p>
       </header>
 
+      <div className="archive-layout">
       <ArchiveFilters options={filterOptions} counts={counts} values={{ q: params.q, scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag, sort: params.sort }} activeCount={chips.length} />
 
       {!quotes.ok ? <DataUnavailable message={quotes.message} /> : (
-        <section aria-labelledby="results-heading">
+        <section aria-labelledby="results-heading" className="archive-results">
+          {topicChips.length ? (
+            <nav className="chip-row" aria-label="Topics">
+              <Link href={buildQuoteUrl({ ...params, category: undefined, page: 1 })} className="chip-tab" aria-current={!params.category ? 'true' : undefined}>All</Link>
+              {topicChips.map((topic) => (
+                <Link key={topic.slug} href={buildQuoteUrl({ ...params, category: topic.slug, page: 1 })} className="chip-tab" aria-current={params.category === topic.slug ? 'true' : undefined}>
+                  {topic.label}{topic.count !== null ? <span>{topic.count}</span> : null}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
           <div className="results-heading-row">
             <div>
               <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'saying' : 'sayings'}</span>
@@ -87,6 +102,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
           <Pagination pathname="/quotes" params={searchRecord(params)} page={params.page} totalPages={quotes.data.totalPages} />
         </section>
       )}
+      </div>
     </div>
   )
 }

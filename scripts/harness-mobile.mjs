@@ -70,6 +70,10 @@ const audit = () => {
       const s = getComputedStyle(el)
       // Ignore fixed overlays, decorative nodes and anything inside a deliberately clipped scroller.
       if (s.position === 'fixed' || el.closest('[aria-hidden="true"]') || el.closest('.sr-only')) continue
+      // Items inside a horizontal scroller (e.g. the topic chip row) are meant to extend past the edge.
+      let scroller = el.parentElement, inScroller = false
+      while (scroller && scroller !== document.body) { const ox = getComputedStyle(scroller).overflowX; if (ox === 'auto' || ox === 'scroll') { inScroller = true; break } scroller = scroller.parentElement }
+      if (inScroller) continue
       offscreen.push(`${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]} ${Math.round(r.left)}..${Math.round(r.right)}`)
     }
   }

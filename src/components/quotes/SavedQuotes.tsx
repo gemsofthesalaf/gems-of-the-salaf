@@ -17,7 +17,7 @@ export function SavedQuotes() {
         <Bookmark aria-hidden="true" />
         <h2 id="saved-empty">Nothing saved yet</h2>
         <p>Tap the bookmark on any quote to keep it here.</p>
-        <Link href="/quotes" className="btn btn-primary">Browse quotes</Link>
+        <Link href="/quotes" className="btn btn-primary">Browse sayings</Link>
       </section>
     )
   }
