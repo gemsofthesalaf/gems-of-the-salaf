@@ -29,6 +29,14 @@ export function Header() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  // On the home page the header sits transparently over the night sky until you scroll.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     const open = () => setSearchOpen(true)
@@ -48,7 +56,7 @@ export function Header() {
   if (pathname.startsWith('/admin')) return null
 
   return (
-    <header className="site-header">
+    <header className={pathname === '/' && !scrolled ? 'site-header is-over-night' : 'site-header'}>
       <div className="site-header-inner">
         <Link href="/" className="brand-link" aria-label="Gems of the Salaf home">
           <span className="brand-mark"><LogoMark /></span>

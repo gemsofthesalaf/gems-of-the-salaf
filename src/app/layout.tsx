@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans, Noto_Naskh_Arabic, Source_Serif_4 } from 'next/font/google'
+import { Aref_Ruqaa, Fraunces, IBM_Plex_Sans, Noto_Naskh_Arabic, Source_Serif_4 } from 'next/font/google'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
 import { MobileTabBar } from '@/components/layout/MobileTabBar'
@@ -13,6 +13,9 @@ import './globals.css'
 const uiFont = IBM_Plex_Sans({ variable: '--font-ui', weight: ['400', '500', '600'], subsets: ['latin'], display: 'swap' })
 const textFont = Source_Serif_4({ variable: '--font-text', subsets: ['latin'], display: 'swap' })
 const arabicFont = Noto_Naskh_Arabic({ variable: '--font-naskh', weight: ['400', '500', '600', '700'], subsets: ['arabic'], display: 'swap' })
+// Display faces, used only at large sizes: calligraphic Ruq'ah for the Arabic name, Fraunces for English headlines.
+const ruqaaFont = Aref_Ruqaa({ variable: '--font-ruqaa', weight: ['400', '700'], subsets: ['arabic'], display: 'swap' })
+const displayFont = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz', 'SOFT'], display: 'swap' })
 
 export const metadata: Metadata = {
   metadataBase: new URL(absoluteUrl('/')),
@@ -59,7 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   }
 
   return (
-    <html lang="en" className={`${uiFont.variable} ${textFont.variable} ${arabicFont.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${uiFont.variable} ${textFont.variable} ${arabicFont.variable} ${ruqaaFont.variable} ${displayFont.variable}`} suppressHydrationWarning>
       <body>
         {/* In <body>, not <head>: hosts such as Netlify inject comments into <head>, which breaks hydration. */}
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />

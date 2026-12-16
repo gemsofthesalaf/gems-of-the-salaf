@@ -1,9 +1,12 @@
 import Link from 'next/link'
-import { Search, Send } from 'lucide-react'
-import { QuoteCard, Citation } from '@/components/quotes/QuoteCard'
+import { Send } from 'lucide-react'
+import { Citation } from '@/components/quotes/QuoteCard'
 import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
-import { Ornament } from '@/components/brand/LogoMark'
+import { LogoMark } from '@/components/brand/LogoMark'
+import { ArchEdge, StarField } from '@/components/home/StarField'
+import { HomeSearch } from '@/components/home/HomeSearch'
 import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
+import { formatRef } from '@/lib/quote-text'
 import { absoluteUrl, TELEGRAM_URL } from '@/lib/site'
 
 // Static home page, rebuilt at most every 10 minutes (the daily saying changes once a day).
@@ -16,34 +19,34 @@ export default async function HomePage() {
   if (!result.ok) throw new Error('Home data unavailable')
   const editorsPick = result.data.featured?.featured ? result.data.featured : null
   const top = editorsPick ?? (daily.ok ? daily.data : null) ?? result.data.featured
-  const latest = result.data.latest.filter((quote) => quote.id !== top?.id).slice(0, 3)
   const topics = result.data.categories
   const sourceTitle = top ? top.source?.title ?? top.book ?? null : null
+  const ref = top ? formatRef(top.refNo) : null
+  const examples = [topics[0]?.name, top?.scholar.name, ref].filter((value): value is string => Boolean(value))
 
   return (
-    <>
-      {/* First screen: what this is, one saying, one action. */}
-      <section className="welcome" aria-labelledby="home-title">
-        <h1 id="home-title" className="welcome-title">
-          <span className="ar" lang="ar" dir="rtl">جواهر السلف</span>
-          <span className="en">Gems of the Salaf</span>
-        </h1>
-        <p className="welcome-lede">Sayings of the early generations of Islam, in Arabic with English translation, each with its source.</p>
-        <form action="/quotes" method="get" role="search" className="search-field-lg welcome-search">
-          <label htmlFor="home-search" className="sr-only">Search sayings</label>
-          <Search aria-hidden="true" />
-          <input id="home-search" name="q" type="search" maxLength={200} placeholder="Search a word, scholar or book" autoComplete="off" />
-          <button type="submit">Search</button>
-        </form>
+    <div className="v4">
+      {/* 1. Night: what this is, in one breath, and one action. */}
+      <section className="v4-hero" aria-labelledby="home-title">
+        <StarField />
+        <div className="v4-hero-inner">
+          <h1 id="home-title" className="v4-title">
+            <span className="v4-title-ar" lang="ar" dir="rtl">جواهر السلف</span>
+            <span className="v4-title-en">Gems of the Salaf</span>
+          </h1>
+          <p className="v4-lede">The words of the first generations of Islam, in Arabic and English, each with its source.</p>
+          <HomeSearch examples={examples} />
+        </div>
+        <ArchEdge />
       </section>
 
+      {/* 2. Paper: one saying, set like a page. */}
       {top ? (
-        <section className="today" aria-labelledby="today-heading">
-          <Ornament />
-          <h2 id="today-heading" className="today-label">{editorsPick ? 'Featured saying' : "Today's saying"}</h2>
-          <Link href={`/quotes/${top.slug}`} className="today-text">
-            {top.arabicText ? <p className="today-arabic" lang="ar" dir="rtl">{top.arabicText}</p> : null}
-            <p className="today-english">{top.englishText}</p>
+        <section className="v4-today" aria-labelledby="today-heading">
+          <h2 id="today-heading" className="v4-kicker">{editorsPick ? 'Featured saying' : "Today's saying"}</h2>
+          <Link href={`/quotes/${top.slug}`} className="v4-today-text">
+            {top.arabicText ? <p className="v4-today-ar" lang="ar" dir="rtl">{top.arabicText}</p> : null}
+            <p className="v4-today-en">{top.englishText}</p>
           </Link>
           <Citation scholarName={top.scholar.name} scholarSlug={top.scholar.slug} deathYear={top.scholar.deathYear} sourceTitle={sourceTitle} refNo={top.refNo} />
           <QuoteCardActions
@@ -54,39 +57,97 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      {/* 3. Trust: show what every entry contains. */}
+      {top ? (
+        <section className="v4-band v4-anatomy" aria-labelledby="anatomy-heading">
+          <div className="v4-wrap v4-anatomy-grid">
+            <div>
+              <h2 id="anatomy-heading" className="v4-h2">Every saying,<br />with its source.</h2>
+              <p className="v4-sub">Nothing is quoted without saying who said it and where it is written. Missing details are left blank, never guessed.</p>
+            </div>
+            <figure className="v4-specimen" aria-label="How a saying is recorded">
+              <div className="v4-specimen-card">
+                {top.arabicText ? <p className="v4-spec-ar" lang="ar" dir="rtl"><span className="v4-pin" aria-hidden="true">1</span>{firstWords(top.arabicText, 9)}</p> : null}
+                <p className="v4-spec-en"><span className="v4-pin" aria-hidden="true">2</span>{firstWords(top.englishText, 16)}</p>
+                <p className="v4-spec-cite">
+                  <span><span className="v4-pin" aria-hidden="true">3</span>{top.scholar.name}{top.scholar.deathYear ? ` (d. ${top.scholar.deathYear})` : ''}</span>
+                  {sourceTitle ? <span><span className="v4-pin" aria-hidden="true">4</span><cite>{sourceTitle}</cite></span> : null}
+                  {ref ? <span><span className="v4-pin" aria-hidden="true">5</span>{ref}</span> : null}
+                </p>
+              </div>
+              <ol className="v4-legend">
+                <li><span><strong>The original Arabic</strong>, exactly as recorded.</span></li>
+                <li><span><strong>An English translation</strong>, with the translator named where known.</span></li>
+                <li><span><strong>Who said it</strong>, and when they died.</span></li>
+                <li><span><strong>The book</strong> it comes from, with volume and page.</span></li>
+                <li><span><strong>A permanent number</strong> to cite, link or search.</span></li>
+              </ol>
+            </figure>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 4. Share: show the product, not a description of it. */}
+      {top ? (
+        <section className="v4-band v4-share" aria-labelledby="share-heading">
+          <div className="v4-wrap v4-share-grid">
+            <div className="v4-phone" aria-hidden="true">
+              <div className="v4-phone-screen">
+                <div className="v4-card">
+                  <div className="v4-card-top"><span>GEMS OF THE SALAF</span><span lang="ar" dir="rtl">جواهر السلف</span></div>
+                  {top.arabicText ? <p className="v4-card-ar" lang="ar" dir="rtl">{firstWords(top.arabicText, 18)}</p> : null}
+                  <p className="v4-card-en">{firstWords(top.englishText, 26)}</p>
+                  <p className="v4-card-by">— {top.scholar.name}</p>
+                  <p className="v4-card-site">gemsofthesalaf.com{ref ? `   ${ref}` : ''}</p>
+                </div>
+              </div>
+            </div>
+            <div>
+              <h2 id="share-heading" className="v4-h2">Share it<br />beautifully.</h2>
+              <p className="v4-sub">Any saying becomes a clean image for WhatsApp, Telegram or Instagram, with its source printed on it.</p>
+              <Link href={`/quotes/${top.slug}`} className="btn btn-primary v4-cta">Try it with today’s saying</Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {/* 5. Explore. */}
       {topics.length ? (
-        <section className="home-section" aria-labelledby="topics-heading">
-          <div className="section-head">
-            <h2 id="topics-heading">Explore by topic</h2>
-            <Link href="/categories" className="text-link">All topics</Link>
+        <section className="v4-band" aria-labelledby="topics-heading">
+          <div className="v4-wrap">
+            <div className="v4-section-head">
+              <h2 id="topics-heading" className="v4-h2">Read by topic.</h2>
+              <Link href="/categories" className="text-link">All topics</Link>
+            </div>
+            <ul className="v4-topics">
+              {topics.slice(0, 8).map((topic) => (
+                <li key={topic.id}>
+                  <Link href={`/categories/${topic.slug}`}>
+                    <span className="v4-topic-name">{topic.name}</span>
+                    {topic.arabicName ? <span className="v4-topic-ar" lang="ar" dir="rtl">{topic.arabicName}</span> : null}
+                    <span className="v4-topic-count">{topic.quoteCount.toLocaleString()}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul className="topic-tiles">
-            {topics.slice(0, 9).map((topic) => (
-              <li key={topic.id}>
-                <Link href={`/categories/${topic.slug}`}>
-                  <span className="tt-name">{topic.name}</span>
-                  {topic.arabicName ? <span className="tt-ar" lang="ar" dir="rtl">{topic.arabicName}</span> : null}
-                  <span className="tt-count">{topic.quoteCount.toLocaleString()} {topic.quoteCount === 1 ? 'saying' : 'sayings'}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
       ) : null}
 
-      {latest.length ? (
-        <section className="home-section home-narrow" aria-labelledby="latest-heading">
-          <div className="section-head">
-            <h2 id="latest-heading">Recently added</h2>
-            <Link href="/quotes" className="text-link">All sayings</Link>
-          </div>
-          <div className="quote-list">{latest.map((quote) => <QuoteCard key={quote.id} quote={quote} compact />)}</div>
-        </section>
-      ) : null}
-
-      <p className="telegram-line">
-        <Send aria-hidden="true" /><span>A new saying every day on <a href={TELEGRAM_URL} target="_blank" rel="noreferrer">our Telegram channel</a>.</span>
-      </p>
-    </>
+      {/* 6. Night again: the daily habit. */}
+      <section className="v4-night-cta" aria-labelledby="telegram-heading">
+        <StarField count={18} />
+        <div className="v4-wrap v4-night-inner">
+          <LogoMark className="v4-night-mark" />
+          <h2 id="telegram-heading" className="v4-h2">A new saying<br />every morning.</h2>
+          <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn v4-btn-light"><Send aria-hidden="true" /> Follow on Telegram</a>
+        </div>
+      </section>
+    </div>
   )
+}
+
+function firstWords(text: string, count: number): string {
+  const words = text.trim().split(/\s+/)
+  return words.length <= count ? text : `${words.slice(0, count).join(' ')}…`
 }

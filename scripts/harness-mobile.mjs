@@ -57,7 +57,8 @@ const audit = () => {
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   while (walker.nextNode()) {
     const el = walker.currentNode.parentElement
-    if (!el || !walker.currentNode.textContent.trim() || !visible(el) || el.closest('.sr-only')) continue
+    // Decorative illustrations (aria-hidden) are pictures, not reading text.
+    if (!el || !walker.currentNode.textContent.trim() || !visible(el) || el.closest('.sr-only') || el.closest('[aria-hidden="true"]')) continue
     const size = parseFloat(getComputedStyle(el).fontSize)
     if (size < 12) tinyText.add(`${size}px "${walker.currentNode.textContent.trim().slice(0, 30)}"`)
   }
