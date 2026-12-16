@@ -32,7 +32,7 @@ page.on('pageerror', (e) => errors.push(e.message))
 await check('"/" opens search; Enter shows highlighted results', async () => {
   await page.goto(base + '/', { waitUntil: 'networkidle' })
   await page.keyboard.press('/')
-  await page.getByRole('searchbox', { name: /Search words/ }).fill('lorem')
+  await page.getByRole('combobox', { name: /Search words/ }).fill('lorem')
   await page.keyboard.press('Enter')
   await page.waitForURL(/\/quotes\?q=lorem/)
   await page.waitForSelector('mark')
@@ -65,13 +65,16 @@ await check('Escape closes the copy menu', async () => {
 })
 
 await check('A+ enlarges Arabic and persists', async () => {
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Larger Arabic text' }).click()
   const scale = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--arabic-scale').trim())
   assert(scale === '1.15', `scale ${scale}`)
   await page.reload({ waitUntil: 'networkidle' })
   const after = await page.evaluate(() => document.documentElement.style.getPropertyValue('--arabic-scale'))
   assert(after === '1.15', `after reload ${after}`)
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Smaller Arabic text' }).click()
+  await page.keyboard.press('Escape')
 })
 
 await check('"Image" downloads a PNG quote card', async () => {
@@ -91,6 +94,7 @@ await check('Save then Saved page lists the quote', async () => {
 
 await check('theme toggle switches to dark and persists', async () => {
   await page.goto(base + '/', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'not dark')
   await page.reload({ waitUntil: 'networkidle' })
@@ -98,7 +102,51 @@ await check('theme toggle switches to dark and persists', async () => {
   await page.screenshot({ path: `${out}/dark-home.png` })
   await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
   await page.screenshot({ path: `${out}/dark-quote.png` })
+  await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
+})
+
+
+await check('typing shows suggestions; choosing a scholar opens their page', async () => {
+  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  await page.keyboard.press('/')
+  await page.getByRole('combobox', { name: /Search words/ }).fill('alpha')
+  await page.getByRole('option', { name: /Sample Scholar Alpha.*Scholar/ }).waitFor()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(/\/scholars\/sample-scholar-a$/)
+})
+
+await check('recent searches appear when the search box is empty', async () => {
+  await page.keyboard.press('/')
+  await page.getByRole('option', { name: /lorem/ }).waitFor()
+  await page.keyboard.press('Escape')
+})
+
+await check('no results offers "did you mean" and tips', async () => {
+  await page.goto(base + '/quotes?q=' + encodeURIComponent('gamma zzqq'), { waitUntil: 'networkidle' })
+  await page.getByText('Did you mean').waitFor()
+  assert(await page.getByRole('link', { name: /Sample Scholar Gamma/ }).count() > 0, 'no close match link')
+})
+
+await check('Arabic-only hides English and persists', async () => {
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Reading settings' }).click()
+  await page.getByRole('button', { name: 'Arabic only' }).click()
+  assert(!(await page.locator('.detail-english').isVisible()), 'English still visible')
+  await page.reload({ waitUntil: 'networkidle' })
+  assert(!(await page.locator('.detail-english').isVisible()), 'not persisted')
+  await page.getByRole('button', { name: 'Reading settings' }).click()
+  await page.getByRole('button', { name: 'Arabic + English' }).click()
+  await page.keyboard.press('Escape')
+})
+
+await check('arrow keys move to older and newer sayings', async () => {
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.keyboard.press('ArrowRight')
+  await page.waitForURL((url) => url.pathname !== '/quotes/sample-quote-3')
+  await page.keyboard.press('ArrowLeft')
+  await page.waitForURL(/\/quotes\/sample-quote-3$/)
 })
 
 await check('/random redirects to a quote', async () => {
@@ -129,7 +177,7 @@ const m = await mobile.newPage()
 await check('mobile: tab bar search opens dialog', async () => {
   await m.goto(base + '/', { waitUntil: 'networkidle' })
   await m.locator('.tab-bar').getByRole('button', { name: 'Search' }).click()
-  await m.getByRole('searchbox', { name: /Search words/ }).waitFor()
+  await m.getByRole('combobox', { name: /Search words/ }).waitFor()
   await m.screenshot({ path: `${out}/mobile-search.png` })
   await m.keyboard.press('Escape')
 })

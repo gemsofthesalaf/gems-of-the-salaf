@@ -8,9 +8,6 @@ import { quoteClipboardText, type CopyMode, type ShareableQuote } from '@/lib/qu
 import { renderQuoteImage, shareOrDownloadImage } from '@/lib/quote-image'
 import { toggleSaved, useIsSaved } from '@/lib/saved'
 
-const SCALE_KEY = 'gems:arabic-scale'
-const SCALES = [0.85, 1, 1.15, 1.3, 1.45]
-
 export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; canonicalUrl: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [message, setMessage] = useState('')
@@ -85,16 +82,6 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
     }
   }
 
-  function resize(direction: 1 | -1) {
-    const root = document.documentElement
-    const current = Number.parseFloat(getComputedStyle(root).getPropertyValue('--arabic-scale')) || 1
-    const index = SCALES.reduce((best, value, i) => (Math.abs(value - current) < Math.abs(SCALES[best] - current) ? i : best), 1)
-    const next = SCALES[Math.min(SCALES.length - 1, Math.max(0, index + direction))]
-    root.style.setProperty('--arabic-scale', String(next))
-    try { window.localStorage.setItem(SCALE_KEY, String(next)) } catch { /* private mode */ }
-    announce(`Arabic text size ${Math.round(next * 100)}%`, false)
-  }
-
   return (
     <div className="quote-actions" aria-label="Quote actions" role="group">
       <div className="menu-anchor" ref={menuRef}>
@@ -117,12 +104,6 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
       <button type="button" className="btn" onClick={saveImage} disabled={rendering} aria-label="Save as image">
         <ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Image'}
       </button>
-      {quote.arabicText ? (
-        <div className="text-size" role="group" aria-label="Arabic text size">
-          <button type="button" onClick={() => resize(-1)} aria-label="Smaller Arabic text">A−</button>
-          <button type="button" onClick={() => resize(1)} aria-label="Larger Arabic text">A+</button>
-        </div>
-      ) : null}
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
     </div>
   )

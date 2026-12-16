@@ -7,6 +7,7 @@ import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { QuoteActions } from '@/components/quotes/QuoteActions'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
+import { KeyboardPager } from '@/components/quotes/KeyboardPager'
 import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes } from '@/data/cached'
 import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
@@ -82,6 +83,7 @@ export default async function QuoteDetailPage({ params }: Props) {
         />
       </article>
 
+      {adjacent.ok ? <KeyboardPager newer={adjacent.data.newer ? `/quotes/${adjacent.data.newer.slug}` : undefined} older={adjacent.data.older ? `/quotes/${adjacent.data.older.slug}` : undefined} /> : null}
       {adjacent.ok ? (
         <nav className="quote-pager" aria-label="More quotes">
           {adjacent.data.newer ? (

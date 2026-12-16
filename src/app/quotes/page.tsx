@@ -3,11 +3,12 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { X } from 'lucide-react'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
-import { DataUnavailable, EmptyState } from '@/components/common/DataState'
+import { DataUnavailable } from '@/components/common/DataState'
 import { Pagination } from '@/components/common/Pagination'
 import { getQuoteFilterOptions, getQuoteSlugByRef, searchQuotes } from '@/data/cached'
 import { parseRef } from '@/lib/quote-text'
 import { ArchiveFilters } from '@/components/quotes/ArchiveFilters'
+import { NoResults } from '@/components/quotes/NoResults'
 import type { QuoteFilterOptions } from '@/data/public'
 import { parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation'
 
@@ -78,7 +79,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
           {quotes.data.items.length ? (
             <div className="quote-list">{quotes.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} highlight={params.q} />)}</div>
           ) : (
-            <EmptyState title="No quotes match" description="Try fewer words, a different spelling, or remove a filter." clearHref="/quotes" />
+            <NoResults query={params.q} options={filterOptions} />
           )}
           <Pagination pathname="/quotes" params={searchRecord(params)} page={params.page} totalPages={quotes.data.totalPages} />
         </section>

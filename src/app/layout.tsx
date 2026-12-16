@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: 'light', themeColor: '#ffffff' }
 
 // Applied before paint so a saved theme or Arabic text size never flashes.
-const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark'||t==='light')d.dataset.theme=t;var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
+const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark')d.dataset.theme='dark';if(localStorage.getItem('gems:hide-english')==='true')d.dataset.hideEnglish='true';var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const websiteSchema = {

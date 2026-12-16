@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ChevronRight, Menu, Moon, Search, Send, Shuffle, Sun, X } from 'lucide-react'
+import { ChevronRight, Menu, Search, Send, X } from 'lucide-react'
+import { DisplaySettings } from '@/components/layout/DisplaySettings'
+import { SearchPanel } from '@/components/layout/SearchPanel'
 import { LogoMark } from '@/components/brand/LogoMark'
 import { TELEGRAM_URL } from '@/lib/site'
 
@@ -66,7 +68,7 @@ export function Header() {
           <button type="button" className="icon-circle header-search" onClick={() => setSearchOpen(true)} aria-label="Search the archive (press /)">
             <Search aria-hidden="true" />
           </button>
-          <ThemeToggle />
+          <DisplaySettings />
 
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger asChild>
@@ -98,67 +100,7 @@ export function Header() {
           </Dialog.Root>
         </div>
       </div>
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} />
     </header>
-  )
-}
-
-function SearchDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
-  const router = useRouter()
-  return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="search-dialog" aria-describedby={undefined}>
-          <Dialog.Title className="sr-only">Search the archive</Dialog.Title>
-          <form
-            action="/quotes"
-            method="get"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault()
-              const q = String(new FormData(event.currentTarget).get('q') ?? '').trim()
-              onOpenChange(false)
-              router.push(q ? `/quotes?q=${encodeURIComponent(q)}` : '/quotes')
-            }}
-          >
-            <Search aria-hidden="true" />
-            <label htmlFor="dialog-search" className="sr-only">Search words, scholars, books or topics</label>
-            <input id="dialog-search" name="q" type="search" maxLength={200} autoFocus autoComplete="off" placeholder="Search sayings…" />
-            <button type="submit" className="btn btn-primary">Search</button>
-          </form>
-          <div className="search-dialog-hints">
-            <Dialog.Close asChild><Link href="/random"><Shuffle aria-hidden="true" /> Random gem</Link></Dialog.Close>
-            <Dialog.Close asChild><Link href="/categories">Browse topics</Link></Dialog.Close>
-            <Dialog.Close asChild><Link href="/scholars">Browse scholars</Link></Dialog.Close>
-            <span className="search-shortcut-hint">Press <kbd>/</kbd> anywhere to search</span>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
-  )
-}
-
-function subscribeTheme(onChange: () => void) {
-  const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
-  return () => observer.disconnect()
-}
-
-// White by default; dark only when the reader chooses it.
-function ThemeToggle() {
-  const dark = useSyncExternalStore(subscribeTheme, () => document.documentElement.dataset.theme === 'dark', () => false)
-
-  function toggle() {
-    const root = document.documentElement
-    if (dark) delete root.dataset.theme
-    else root.dataset.theme = 'dark'
-    try { window.localStorage.setItem('gems:theme', dark ? 'light' : 'dark') } catch { /* private mode */ }
-  }
-
-  return (
-    <button type="button" className="icon-circle" onClick={toggle} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}>
-      {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-    </button>
   )
 }
