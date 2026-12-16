@@ -67,7 +67,7 @@ export async function DirectoryListing({
       {!result.ok ? <DataUnavailable message={result.message} /> : (
         <section aria-labelledby={`${kind}-results`}>
           <div className="results-heading-row">
-            <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? singular[kind] : plural[kind]}</span><h2 id={`${kind}-results`}>{query ? <>Results for “{query}”</> : `All ${plural[kind]}`}</h2></div>
+            <div>{query ? <span>{result.data.total.toLocaleString()} {result.data.total === 1 ? singular[kind] : plural[kind]}</span> : null}<h2 id={`${kind}-results`}>{query ? <>Results for “{query}”</> : `${result.data.total.toLocaleString()} ${result.data.total === 1 ? singular[kind] : plural[kind]}`}</h2></div>
             {result.data.totalPages > 1 ? <p>Page {page} of {result.data.totalPages}</p> : null}
           </div>
           {result.data.items.length ? (

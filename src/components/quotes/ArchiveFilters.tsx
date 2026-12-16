@@ -54,7 +54,7 @@ export function ArchiveFilters({ options, values, activeCount, counts }: { optio
         </div>
         <button type="submit" className="btn btn-primary">Search</button>
         <button type="button" className="btn filter-toggle" aria-expanded={open} aria-controls="filter-grid" onClick={() => setOpen((value) => !value)}>
-          <SlidersHorizontal aria-hidden="true" /> Filters{activeCount ? ` (${activeCount})` : ''}
+          <SlidersHorizontal aria-hidden="true" /><span className="filter-toggle-label">Filters{activeCount ? ` (${activeCount})` : ''}</span>
         </button>
       </div>
       <div className="filter-grid" id="filter-grid">

@@ -732,7 +732,6 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
   .v4-search-key { display:none; }
   .v4-examples { margin-top:16px; gap:4px 16px; font-size:14px; }
   .v4-examples a { min-height:44px; }
-  .arch-edge { height:64px; width:260%; left:-80%; right:auto; }
   .v4-today { width:calc(100% - 40px); padding:16px 0 80px; }
   .v4-kicker { margin-bottom:24px; }
   .v4-today-ar { font-size:calc(30px * var(--arabic-scale)); }
@@ -951,3 +950,39 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .footer-mark { min-height:44px; }
 @media (max-width:760px) { .kp-list dd a,.kp-more { padding-block:.7rem; } .kp-list dd a { display:inline-block; } }
 .site-footer .footer-mark,.site-footer .footer-links a { min-height:44px; }
+
+/* ---------- Sweep fixes (all sizes, all overlays) ---------- */
+/* Menus flip upward when there is no room below */
+.menu.menu-up { top:auto; bottom:100%; margin-top:0; margin-bottom:.4rem; }
+/* Home name sizes fluidly so it never wraps (61px on a 320px phone, up to 128px) */
+.v4-title-ar { font-size:clamp(56px,19vw,128px); white-space:nowrap; }
+.v4-title-en { font-size:clamp(34px,10.5vw,72px); }
+/* The arch keeps one proportion on every screen (no spike on tablets) */
+.arch-edge { width:max(100%,1280px); left:50%; right:auto; transform:translateX(-50%); height:clamp(64px,8.4vw,120px); }
+/* Entity details as a quiet text line, not button-like boxes */
+.entity-meta-row .chip { min-height:0; padding:0; border:0; background:none; color:var(--slate)!important; font-size:15px; }
+.entity-meta-row .chip:not(:last-child)::after { content:'·'; margin-left:10px; color:var(--rule-strong); }
+.entity-meta-row { gap:4px 10px; }
+/* List headings share the display serif */
+.results-heading-row h2 { font-family:var(--font-display),Georgia,serif; font-weight:400; letter-spacing:-.01em; font-variation-settings:'opsz' 72; font-size:24px; }
+@media (max-width:760px) {
+  .arch-edge { width:max(100%,1280px); left:50%; }
+  .breadcrumbs { display:none; }
+  .results-heading-row h2 { font-size:21px; }
+  /* Reading settings become a bottom sheet above the tab bar */
+  .settings-panel { position:fixed; left:12px; right:12px; top:auto; bottom:calc(72px + env(safe-area-inset-bottom)); width:auto; max-height:calc(100dvh - 160px); overflow:auto; z-index:95; box-shadow:0 -8px 40px rgba(14,20,36,.18), 0 0 0 1px var(--rule); border-radius:16px; }
+  .settings-panel .segmented button { min-height:44px; }
+}
+@media (max-width:380px) {
+  /* Icon-only on the narrowest phones; the label stays available to screen readers. */
+  .filter-toggle { width:48px; padding:0; justify-content:center; gap:0; }
+  .filter-toggle svg { width:18px; height:18px; }
+  .filter-toggle-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}
+/* backdrop-filter makes the header a containing block for fixed children, which would trap the
+   phone settings sheet inside the header; phones get a solid header instead. */
+@media (max-width:760px) { .site-header { backdrop-filter:none; background:var(--paper); } .site-header.is-over-night { background:#0e1424; } }
+/* Admin search fields share the public search field styling (icon inside, text clear of it) */
+.search-field { position:relative; min-width:0; flex:1; display:flex; align-items:center; }
+.search-field svg { position:absolute; left:.9rem; width:1.05rem; height:1.05rem; color:var(--slate); pointer-events:none; }
+.search-field input { width:100%; min-height:44px; padding:.55rem .8rem .55rem 2.6rem; border:1px solid var(--rule-strong); border-radius:6px; background:var(--paper); }

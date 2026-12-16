@@ -6,6 +6,7 @@ import { toast } from '@/components/common/Toast'
 import { writeClipboard } from '@/lib/clipboard'
 import { quoteClipboardText, type ShareableQuote } from '@/lib/quote-text'
 import { toggleSaved, useIsSaved } from '@/lib/saved'
+import { opensUpward } from '@/lib/menu-position'
 
 /**
  * Copy / Save / Share for one saying.
@@ -15,6 +16,7 @@ import { toggleSaved, useIsSaved } from '@/lib/saved'
 export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: ShareableQuote; url: string; variant?: 'menu' | 'labeled' }) {
   const saved = useIsSaved(quote.slug)
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -71,11 +73,11 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
 
   return (
     <div className="menu-anchor row-menu" ref={ref}>
-      <button type="button" className="btn btn-icon" aria-label="More actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="btn btn-icon" aria-label="More actions" aria-haspopup="menu" aria-expanded={open} onClick={(event) => { setUp(opensUpward(event.currentTarget)); setOpen((value) => !value) }}>
         <MoreHorizontal aria-hidden="true" />
       </button>
       {open ? (
-        <div className="menu menu-right" role="menu" aria-label="Saying actions">
+        <div className={up ? 'menu menu-right menu-up' : 'menu menu-right'} role="menu" aria-label="Saying actions">
           <button type="button" role="menuitem" onClick={copy}><Copy aria-hidden="true" /> Copy with source</button>
           <button type="button" role="menuitem" onClick={save}>{saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Remove from saved' : 'Save'}</button>
           <button type="button" role="menuitem" onClick={share}><Share2 aria-hidden="true" /> Share</button>

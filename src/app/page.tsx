@@ -3,7 +3,7 @@ import { Send } from 'lucide-react'
 import { Citation } from '@/components/quotes/QuoteCard'
 import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
 import { LogoMark } from '@/components/brand/LogoMark'
-import { ArchEdge, StarField } from '@/components/home/StarField'
+import { ArchEdge } from '@/components/home/StarField'
 import { HomeSearch } from '@/components/home/HomeSearch'
 import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
 import { formatRef } from '@/lib/quote-text'
@@ -28,7 +28,6 @@ export default async function HomePage() {
     <div className="v4">
       {/* 1. Night: what this is, in one breath, and one action. */}
       <section className="v4-hero" aria-labelledby="home-title">
-        <StarField />
         <div className="v4-hero-inner">
           <h1 id="home-title" className="v4-title">
             <span className="v4-title-ar" lang="ar" dir="rtl">جواهر السلف</span>
@@ -136,7 +135,6 @@ export default async function HomePage() {
 
       {/* 6. Night again: the daily habit. */}
       <section className="v4-night-cta" aria-labelledby="telegram-heading">
-        <StarField count={18} />
         <div className="v4-wrap v4-night-inner">
           <LogoMark className="v4-night-mark" />
           <h2 id="telegram-heading" className="v4-h2">A new saying<br />every morning.</h2>

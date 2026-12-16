@@ -7,9 +7,11 @@ import { writeClipboard } from '@/lib/clipboard'
 import { quoteClipboardText, type CopyMode, type ShareableQuote } from '@/lib/quote-text'
 import { renderQuoteImage, shareOrDownloadImage } from '@/lib/quote-image'
 import { toggleSaved, useIsSaved } from '@/lib/saved'
+import { opensUpward } from '@/lib/menu-position'
 
 export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; canonicalUrl: string }) {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuUp, setMenuUp] = useState(false)
   const [message, setMessage] = useState('')
   const [rendering, setRendering] = useState(false)
   const saved = useIsSaved(quote.slug)
@@ -85,11 +87,11 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
   return (
     <div className="quote-actions" aria-label="Quote actions" role="group">
       <div className="menu-anchor" ref={menuRef}>
-        <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
+        <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { setMenuUp(opensUpward(event.currentTarget, 210)); setMenuOpen((open) => !open) }}>
           <Copy aria-hidden="true" /> Copy <ChevronDown aria-hidden="true" />
         </button>
         {menuOpen ? (
-          <div className="menu" role="menu" aria-label="Copy options">
+          <div className={menuUp ? 'menu menu-up' : 'menu'} role="menu" aria-label="Copy options">
             {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('both')}><Languages aria-hidden="true" /> Copy Arabic &amp; English</button> : null}
             {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('arabic')}><Copy aria-hidden="true" /> Copy Arabic</button> : null}
             <button type="button" role="menuitem" onClick={() => copy('english')}><Copy aria-hidden="true" /> Copy English</button>
