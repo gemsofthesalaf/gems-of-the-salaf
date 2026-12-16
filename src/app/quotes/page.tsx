@@ -9,8 +9,10 @@ import { getQuoteFilterOptions, getQuoteSlugByRef, searchQuotes } from '@/data/c
 import { parseRef } from '@/lib/quote-text'
 import { ArchiveFilters } from '@/components/quotes/ArchiveFilters'
 import { NoResults } from '@/components/quotes/NoResults'
-import type { QuoteFilterOptions } from '@/data/public'
-import { parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation'
+import { defaultQuoteSort, parseQuoteSearchParams, type QuoteSearchParams } from '@/lib/validation'
+import { getSearchIndex } from '@/data/search'
+import { searchDocToListItem, type DataResult, type QuoteFilterOptions, type QuoteSearchResult } from '@/data/public'
+import type { SearchHit } from '@/lib/search-engine'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,7 +39,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
     const match = await getQuoteSlugByRef(refNo)
     if (match.ok && match.data) redirect(`/quotes/${match.data}`)
   }
-  const [quotes, filters] = await Promise.all([searchQuotes(params), getQuoteFilterOptions()])
+  const [quotes, filters] = await Promise.all([rankedSearch(params), getQuoteFilterOptions()])
 
   if (quotes.ok && quotes.data.total > 0 && params.page > quotes.data.totalPages) {
     redirect(buildQuoteUrl({ ...params, page: quotes.data.totalPages }))
@@ -61,7 +63,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
           <div className="results-heading-row">
             <div>
               <span>{quotes.data.total.toLocaleString()} {quotes.data.total === 1 ? 'saying' : 'sayings'}</span>
-              <h2 id="results-heading">{params.q ? <>Results for “{params.q}”</> : hasFilters ? 'Filtered quotes' : 'Newest first'}</h2>
+              <h2 id="results-heading">{params.q ? <>Results for “{params.q}”</> : hasFilters ? 'Filtered sayings' : 'Newest first'}</h2>
             </div>
             {quotes.data.totalPages > 1 ? <p>Page {params.page} of {quotes.data.totalPages}</p> : null}
           </div>
@@ -76,6 +78,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
               <Link href="/quotes" className="clear-all">Clear all</Link>
             </div>
           ) : null}
+          {'partial' in quotes.data && quotes.data.partial ? <p className="partial-note">No saying contains every word of “{params.q}”. Showing the closest matches.</p> : null}
           {quotes.data.items.length ? (
             <div className="quote-list">{quotes.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} highlight={params.q} />)}</div>
           ) : (
@@ -105,6 +108,32 @@ function activeFilterChips(params: QuoteSearchParams, options: QuoteFilterOption
   })
 }
 
+const PAGE_SIZE = 18
+
+/** Ranked search over the in-memory index; falls back to the database search if the index is unavailable. */
+async function rankedSearch(params: QuoteSearchParams): Promise<DataResult<QuoteSearchResult & { partial?: boolean }>> {
+  const index = await getSearchIndex()
+  if (!index) return searchQuotes({ ...params, sort: params.sort === 'relevance' ? 'latest' : params.sort })
+  const { hits, complete } = index.searchDetailed(params.q, { scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag })
+  const byDate = (a: SearchHit, b: SearchHit) => (b.doc.publishedAt ?? '').localeCompare(a.doc.publishedAt ?? '')
+  const order: Record<QuoteSearchParams['sort'], ((a: SearchHit, b: SearchHit) => number) | null> = {
+    relevance: params.q ? null : byDate,
+    latest: byDate,
+    oldest: (a, b) => -byDate(a, b),
+    scholar: (a, b) => a.doc.scholar.localeCompare(b.doc.scholar) || byDate(a, b),
+    // Sayings without a book sort last.
+    source: (a, b) => (a.doc.source ?? '￿').localeCompare(b.doc.source ?? '￿') || byDate(a, b),
+  }
+  const compare = order[params.sort]
+  if (compare) hits.sort(compare)
+  const total = hits.length
+  const start = (params.page - 1) * PAGE_SIZE
+  return {
+    ok: true,
+    data: { items: hits.slice(start, start + PAGE_SIZE).map((hit) => searchDocToListItem(hit.doc)), total, page: params.page, pageSize: PAGE_SIZE, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)), partial: !complete },
+  }
+}
+
 function searchRecord(params: QuoteSearchParams): Record<string, string | undefined> {
   return {
     q: params.q || undefined,
@@ -113,7 +142,7 @@ function searchRecord(params: QuoteSearchParams): Record<string, string | undefi
     source: params.source,
     translator: params.translator,
     tag: params.tag,
-    sort: params.sort === 'latest' ? undefined : params.sort,
+    sort: params.sort === defaultQuoteSort(params) ? undefined : params.sort,
   }
 }
 
@@ -128,6 +157,6 @@ function buildQuoteUrl(params: QuoteSearchParams): string {
 function hasNonCanonicalSearchParams(raw: Record<string, string | string[] | undefined>, params: QuoteSearchParams): boolean {
   const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] : value
   return Object.values(raw).some((value) => first(value) === '')
-    || first(raw.sort) === 'latest'
+    || first(raw.sort) === defaultQuoteSort(params)
     || (typeof first(raw.q) === 'string' && first(raw.q) !== params.q)
 }

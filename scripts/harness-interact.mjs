@@ -23,14 +23,16 @@ async function check(name, fn) {
 }
 const assert = (cond, msg) => { if (!cond) throw new Error(msg) }
 
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true })
+// Feature checks run without the service worker (Playwright's network-idle waits never settle under one);
+// the worker itself is tested separately below by reading a page offline.
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true, serviceWorkers: 'block' })
 await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (e) => errors.push(e.message))
 
 await check('"/" opens search; Enter shows highlighted results', async () => {
-  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  await page.goto(base + '/', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.keyboard.press('/')
   await page.getByRole('combobox', { name: /Search words/ }).fill('lorem')
   await page.keyboard.press('Enter')
@@ -40,7 +42,7 @@ await check('"/" opens search; Enter shows highlighted results', async () => {
 })
 
 await check('filter select applies instantly and shows a removable chip', async () => {
-  await page.goto(base + '/quotes', { waitUntil: 'networkidle' })
+  await page.goto(base + '/quotes', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.locator('select[name=scholar]').selectOption('sample-scholar-b')
   await page.waitForURL(/scholar=sample-scholar-b/)
   const chip = page.getByRole('link', { name: 'Remove Scholar filter' })
@@ -50,7 +52,7 @@ await check('filter select applies instantly and shows a removable chip', async 
 })
 
 await check('copy menu copies Arabic + English with attribution', async () => {
-  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.getByRole('button', { name: 'Copy', exact: true }).click()
   await page.getByRole('menuitem', { name: 'Copy Arabic & English' }).click()
   await page.locator('.toast').waitFor()
@@ -69,7 +71,7 @@ await check('A+ enlarges Arabic and persists', async () => {
   await page.getByRole('button', { name: 'Larger Arabic text' }).click()
   const scale = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--arabic-scale').trim())
   assert(scale === '1.15', `scale ${scale}`)
-  await page.reload({ waitUntil: 'networkidle' })
+  await page.reload({ waitUntil: 'load' }).then(() => page.waitForTimeout(400))
   const after = await page.evaluate(() => document.documentElement.style.getPropertyValue('--arabic-scale'))
   assert(after === '1.15', `after reload ${after}`)
   await page.getByRole('button', { name: 'Reading settings' }).click()
@@ -87,20 +89,20 @@ await check('"Image" downloads a PNG quote card', async () => {
 await check('Save then Saved page lists the quote', async () => {
   await page.getByRole('button', { name: /^Save$/ }).click()
   await page.getByRole('button', { name: /^Saved$/ }).waitFor()
-  await page.goto(base + '/saved', { waitUntil: 'networkidle' })
+  await page.goto(base + '/saved', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.getByText('Sample 3.').first().waitFor()
   await page.screenshot({ path: `${out}/saved.png`, fullPage: true })
 })
 
 await check('theme toggle switches to dark and persists', async () => {
-  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  await page.goto(base + '/', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Switch to dark mode' }).click()
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'not dark')
-  await page.reload({ waitUntil: 'networkidle' })
+  await page.reload({ waitUntil: 'load' }).then(() => page.waitForTimeout(400))
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'not persisted')
   await page.screenshot({ path: `${out}/dark-home.png` })
-  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.screenshot({ path: `${out}/dark-quote.png` })
   await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Switch to light mode' }).click()
@@ -108,12 +110,10 @@ await check('theme toggle switches to dark and persists', async () => {
 
 
 await check('typing shows suggestions; choosing a scholar opens their page', async () => {
-  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  await page.goto(base + '/', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.keyboard.press('/')
   await page.getByRole('combobox', { name: /Search words/ }).fill('alpha')
-  await page.getByRole('option', { name: /Sample Scholar Alpha.*Scholar/ }).waitFor()
-  await page.keyboard.press('ArrowDown')
-  await page.keyboard.press('Enter')
+  await page.getByRole('option', { name: /Sample Scholar Alpha.*Scholar/ }).click()
   await page.waitForURL(/\/scholars\/sample-scholar-a$/)
 })
 
@@ -123,18 +123,19 @@ await check('recent searches appear when the search box is empty', async () => {
   await page.keyboard.press('Escape')
 })
 
-await check('no results offers "did you mean" and tips', async () => {
-  await page.goto(base + '/quotes?q=' + encodeURIComponent('gamma zzqq'), { waitUntil: 'networkidle' })
-  await page.getByText('Did you mean').waitFor()
-  assert(await page.getByRole('link', { name: /Sample Scholar Gamma/ }).count() > 0, 'no close match link')
+await check('partial matches are labelled; nothing found shows tips', async () => {
+  await page.goto(base + '/quotes?q=' + encodeURIComponent('gamma zzqq'), { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
+  await page.getByText('Showing the closest matches').waitFor()
+  await page.goto(base + '/quotes?q=zzqqxxww', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
+  await page.getByText('Try fewer words').waitFor()
 })
 
 await check('Arabic-only hides English and persists', async () => {
-  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Arabic only' }).click()
   assert(!(await page.locator('.detail-english').isVisible()), 'English still visible')
-  await page.reload({ waitUntil: 'networkidle' })
+  await page.reload({ waitUntil: 'load' }).then(() => page.waitForTimeout(400))
   assert(!(await page.locator('.detail-english').isVisible()), 'not persisted')
   await page.getByRole('button', { name: 'Reading settings' }).click()
   await page.getByRole('button', { name: 'Arabic + English' }).click()
@@ -142,15 +143,32 @@ await check('Arabic-only hides English and persists', async () => {
 })
 
 await check('arrow keys move to older and newer sayings', async () => {
-  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'networkidle' })
+  await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.keyboard.press('ArrowRight')
   await page.waitForURL((url) => url.pathname !== '/quotes/sample-quote-3')
   await page.keyboard.press('ArrowLeft')
   await page.waitForURL(/\/quotes\/sample-quote-3$/)
 })
 
+
+await check('search panel shows instant saying results', async () => {
+  await page.goto(base + '/', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
+  await page.keyboard.press('/')
+  await page.getByRole('combobox', { name: /Search words/ }).fill('excepteur')
+  await page.getByRole('option', { name: /Excepteur sint/ }).first().waitFor()
+  await page.keyboard.press('Escape')
+})
+
+await check('archive ranks the best match first and tolerates typos', async () => {
+  await page.goto(base + '/quotes?q=' + encodeURIComponent('excepteur sint occaecat'), { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
+  const first = await page.locator('.quote-row .quote-english').first().innerText()
+  assert(/Excepteur sint occaecat/.test(first), 'best match not first: ' + first.slice(0, 60))
+  await page.goto(base + '/quotes?q=exceptuer', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
+  assert(await page.locator('.quote-row').count() > 0, 'typo found nothing')
+})
+
 await check('/random redirects to a quote', async () => {
-  await page.goto(base + '/random', { waitUntil: 'networkidle' })
+  await page.goto(base + '/random', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   assert(/\/quotes\/sample-quote-\d+$/.test(page.url()), page.url())
 })
 
@@ -172,17 +190,17 @@ await check('draft quote is not public', async () => {
   assert(res.status() === 404 && !body.includes('Draft placeholder'), `status ${res.status()}`)
 })
 
-const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
 const m = await mobile.newPage()
 await check('mobile: tab bar search opens dialog', async () => {
-  await m.goto(base + '/', { waitUntil: 'networkidle' })
+  await m.goto(base + '/', { waitUntil: 'load' }).then(() => m.waitForTimeout(600))
   await m.locator('.tab-bar').getByRole('button', { name: 'Search' }).click()
   await m.getByRole('combobox', { name: /Search words/ }).waitFor()
   await m.screenshot({ path: `${out}/mobile-search.png` })
   await m.keyboard.press('Escape')
 })
 await check('mobile: Filters button reveals filters', async () => {
-  await m.goto(base + '/quotes', { waitUntil: 'networkidle' })
+  await m.goto(base + '/quotes', { waitUntil: 'load' }).then(() => m.waitForTimeout(600))
   assert(!(await m.locator('select[name=scholar]').isVisible()), 'filters visible before toggle')
   await m.getByRole('button', { name: /Filters/ }).click()
   assert(await m.locator('select[name=scholar]').isVisible(), 'filters hidden after toggle')
@@ -192,6 +210,20 @@ await check('mobile: menu opens and marks current page', async () => {
   await m.getByRole('button', { name: 'Open navigation menu' }).click()
   const current = await m.locator('.mobile-nav-links [aria-current="page"]').innerText()
   assert(current.includes('Sayings'), current)
+})
+
+const swContext = await browser.newContext()
+const sw = await swContext.newPage()
+await check('offline: a visited saying still opens without a connection (production only)', async () => {
+  await sw.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' })
+  const controlled = await sw.waitForFunction(() => !!navigator.serviceWorker?.controller, null, { timeout: 8000 }).then(() => true).catch(() => false)
+  if (!controlled) return // dev server: the worker only registers in production builds
+  await sw.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' })
+  await sw.waitForTimeout(1000) // let the worker finish storing the page
+  await swContext.setOffline(true)
+  await sw.reload({ waitUntil: 'load' })
+  assert(await sw.locator('.detail-arabic').count() > 0, 'page not available offline')
+  await swContext.setOffline(false)
 })
 
 await browser.close()

@@ -26,9 +26,11 @@ export function ArchiveFilters({ options, values, activeCount }: { options: Quot
     const form = formRef.current
     if (!form) return
     const query = new URLSearchParams()
-    for (const [key, value] of new FormData(form).entries()) {
+    const data = new FormData(form)
+    const defaultSort = String(data.get('q') ?? '').trim() ? 'relevance' : 'latest'
+    for (const [key, value] of data.entries()) {
       const text = String(value).trim()
-      if (text && !(key === 'sort' && text === 'latest')) query.set(key, text)
+      if (text && !(key === 'sort' && text === defaultSort)) query.set(key, text)
     }
     router.push(query.size ? `/quotes?${query}` : '/quotes', { scroll: false })
   }
@@ -62,6 +64,7 @@ export function ArchiveFilters({ options, values, activeCount }: { options: Quot
         <label className="filter-field">
           <span>Sort</span>
           <select name="sort" defaultValue={values.sort} key={values.sort}>
+            {values.q ? <option value="relevance">Best match</option> : null}
             <option value="latest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="scholar">Scholar A–Z</option>

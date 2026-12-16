@@ -549,3 +549,8 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .search-tips { margin:.25rem 0 1rem; padding-left:1.1rem; color:var(--slate); display:grid; gap:.25rem; }
 .search-dialog input[type="search"]::-webkit-search-cancel-button { display:none; }
 .search-dialog input[type="search"] { -webkit-appearance:none; appearance:none; }
+.search-option-detail { display:block; color:var(--slate); font-size:.82rem; overflow:hidden; text-overflow:ellipsis; }
+.search-option:has(.search-option-detail) { min-height:56px; }
+.search-option:has(.search-option-detail) .search-option-label { white-space:normal; }
+.search-option:has(.search-option-detail) .search-option-text { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.partial-note { margin:0 0 .75rem; padding:.6rem .8rem; border-left:2px solid var(--navy); background:var(--wash); color:var(--soft-foreground); font-size:.95rem; }

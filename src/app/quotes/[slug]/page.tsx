@@ -3,7 +3,6 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Hash, Languages, Shuffle, Tags, UserRound } from 'lucide-react'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
-import { DataUnavailable } from '@/components/common/DataState'
 import { JsonLd } from '@/components/common/JsonLd'
 import { QuoteActions } from '@/components/quotes/QuoteActions'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
@@ -13,7 +12,12 @@ import { absoluteUrl, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
 import { formatRef } from '@/lib/quote-text'
 
-export const dynamic = 'force-dynamic'
+// Pre-built on first visit and served as a static page; refreshed every 5 minutes or
+// immediately when an editor publishes (admin actions call revalidatePath for the slug).
+export const revalidate = 300
+export async function generateStaticParams() {
+  return []
+}
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -41,7 +45,8 @@ export default async function QuoteDetailPage({ params }: Props) {
   const parsed = slugSchema.safeParse((await params).slug)
   if (!parsed.success) notFound()
   const result = await getQuoteBySlug(parsed.data)
-  if (!result.ok) return <div className="page-shell"><DataUnavailable message={result.message} headingLevel={1} /></div>
+  // Throwing keeps the last good pre-built copy in place instead of caching an error page.
+  if (!result.ok) throw new Error('Quote data unavailable')
   if (!result.data) notFound()
   const quote = result.data
   const [related, adjacent] = await Promise.all([getRelatedQuotes(quote, 4), getAdjacentQuotes(quote)])

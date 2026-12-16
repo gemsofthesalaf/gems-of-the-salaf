@@ -38,3 +38,4 @@ export const getCategoryBySlug = cachedRead('category', archive.getCategoryBySlu
 export const getSourceBySlug = cachedRead('source', archive.getSourceBySlug)
 export const getTranslatorBySlug = cachedRead('translator', archive.getTranslatorBySlug)
 export const getQuoteSlugByRef = cachedRead('ref', archive.getQuoteSlugByRef)
+export const getSearchDocuments = cachedRead('search-docs', archive.getSearchDocuments)

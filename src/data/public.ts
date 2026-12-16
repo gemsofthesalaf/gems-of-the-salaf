@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { createPublicClient } from '@/lib/supabase/server'
 import type { Database, QuoteStatus } from '@/lib/supabase/types'
 import type { QuoteSearchParams } from '@/lib/validation'
+import type { SearchDoc } from '@/lib/search-engine'
 import { SITEMAP_SEGMENTS, type SitemapRecordCounts, type SitemapSegment } from '@/lib/sitemap'
 
 export type DataResult<T> =
@@ -611,4 +612,76 @@ export function getAdjacentQuotes(quote: Pick<QuoteDetail, 'id' | 'publishedAt'>
     }
     return { newer: map(newer.data), older: map(older.data) }
   })
+}
+
+type SearchDocRow = {
+  id: string; slug: string; arabic_text: string | null; english_text: string; book: string | null; featured: boolean | null; published_at: string | null
+  scholars: { english_name: string; arabic_name: string | null; slug: string; death_year: string | null; is_archived: boolean } | null
+  sources: { title: string; slug: string; is_archived: boolean } | null
+  translators: { name: string; slug: string; is_archived: boolean } | null
+  quote_categories: Array<{ categories: { slug: string; name: string; is_archived: boolean } | null }>
+  quote_tags: Array<{ tags: { slug: string; name: string; is_archived: boolean } | null }>
+}
+
+/**
+ * Every published saying in the compact shape the search engine indexes. Mirrors the
+ * visibility rules of search_published_quotes: archived scholars, books and translators hide
+ * the saying; archived topics and tags are simply left out.
+ */
+export function getSearchDocuments(): Promise<DataResult<SearchDoc[]>> {
+  return withPublicClient(async (client) => {
+    const rows = await readAllOptions(client.from('quotes')
+      .select('id,slug,arabic_text,english_text,book,featured,published_at,scholars!inner(english_name,arabic_name,slug,death_year,is_archived),sources(title,slug,is_archived),translators(name,slug,is_archived),quote_categories(categories(slug,name,is_archived)),quote_tags(tags(slug,name,is_archived))', { count: 'exact' })
+      .eq('status', 'published')
+      .order('published_at', { ascending: false, nullsFirst: false })
+      .order('id')) as unknown as SearchDocRow[]
+
+    // Citation numbers come from a separate, failure-tolerant scan (migration 006 may be absent).
+    const refs = new Map<string, number>()
+    try {
+      const refRows = await readAllOptions(client.from('quotes').select('id,ref_no', { count: 'exact' }).eq('status', 'published').order('id')) as unknown as Array<{ id: string; ref_no: number | null }>
+      for (const row of refRows) if (row.ref_no) refs.set(row.id, row.ref_no)
+    } catch { /* numbers stay hidden */ }
+
+    return rows.flatMap((row): SearchDoc[] => {
+      const scholar = row.scholars
+      if (!scholar || scholar.is_archived || row.sources?.is_archived || row.translators?.is_archived) return []
+      return [{
+        id: row.id,
+        slug: row.slug,
+        ref: refs.get(row.id) ?? null,
+        ar: row.arabic_text ?? '',
+        en: row.english_text,
+        scholar: scholar.english_name,
+        scholarAr: scholar.arabic_name,
+        scholarSlug: scholar.slug,
+        death: scholar.death_year,
+        source: row.sources?.title ?? row.book ?? null,
+        sourceSlug: row.sources?.slug ?? null,
+        translator: row.translators?.name ?? null,
+        translatorSlug: row.translators?.slug ?? null,
+        topics: row.quote_categories.flatMap((item) => item.categories && !item.categories.is_archived ? [[item.categories.slug, item.categories.name] as [string, string]] : []),
+        tags: row.quote_tags.flatMap((item) => item.tags && !item.tags.is_archived ? [[item.tags.slug, item.tags.name] as [string, string]] : []),
+        featured: Boolean(row.featured),
+        publishedAt: row.published_at,
+      }]
+    })
+  })
+}
+
+/** Converts an indexed document into the list item the quote cards render. */
+export function searchDocToListItem(doc: SearchDoc): QuoteListItem {
+  return {
+    id: doc.id,
+    slug: doc.slug,
+    arabicText: doc.ar || null,
+    englishText: doc.en,
+    book: doc.sourceSlug ? null : doc.source,
+    featured: doc.featured,
+    publishedAt: doc.publishedAt,
+    scholar: { id: doc.scholarSlug, name: doc.scholar, slug: doc.scholarSlug, deathYear: doc.death },
+    source: doc.sourceSlug && doc.source ? { id: doc.sourceSlug, title: doc.source, slug: doc.sourceSlug } : null,
+    translator: doc.translatorSlug && doc.translator ? { id: doc.translatorSlug, name: doc.translator, slug: doc.translatorSlug } : null,
+    refNo: doc.ref,
+  }
 }

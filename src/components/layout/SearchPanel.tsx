@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Clock, CornerDownLeft, Search, Shuffle, X } from 'lucide-react'
 import type { Suggestion } from '@/app/api/suggest/route'
+import { SearchIndex, type SearchDoc } from '@/lib/search-engine'
+import { formatRef } from '@/lib/quote-text'
 
 const RECENT_KEY = 'gems:recent-searches'
 const RECENT_MAX = 6
@@ -24,7 +26,17 @@ function rememberSearch(q: string) {
   } catch { /* private mode */ }
 }
 
-type Option = { id: string; kind: 'search' | 'recent' | Suggestion['kind']; label: string; href: string }
+type Option = { id: string; kind: 'search' | 'recent' | 'result' | Suggestion['kind']; label: string; href: string; detail?: string }
+
+// Loaded once per visit, then every keystroke searches locally in a few milliseconds.
+let indexPromise: Promise<SearchIndex | null> | null = null
+function loadIndex(): Promise<SearchIndex | null> {
+  indexPromise ??= fetch('/api/search-index')
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data: { docs?: SearchDoc[] } | null) => (data?.docs ? new SearchIndex(data.docs) : null))
+    .catch(() => { indexPromise = null; return null })
+  return indexPromise
+}
 
 /** Search with suggestions as you type, keyboard selection and recent searches. */
 export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -36,6 +48,14 @@ export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChang
   const [recentVersion, setRecentVersion] = useState(0)
   const [active, setActive] = useState(0)
   const requestId = useRef(0)
+  const [index, setIndex] = useState<SearchIndex | null>(null)
+
+  useEffect(() => {
+    if (!open || index) return
+    let cancelled = false
+    loadIndex().then((loaded) => { if (!cancelled && loaded) setIndex(loaded) })
+    return () => { cancelled = true }
+  }, [open, index])
 
   useEffect(() => {
     const q = query.trim()
@@ -57,6 +77,13 @@ export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChang
   const options: Option[] = q
     ? [
         { id: 'search', kind: 'search', label: q, href: `/quotes?q=${encodeURIComponent(q)}` },
+        ...(index && q.length >= 2 ? index.search(q, {}, 4) : []).map(({ doc }) => ({
+          id: `q-${doc.id}`,
+          kind: 'result' as const,
+          label: doc.en.slice(0, 240),
+          detail: [doc.scholar, formatRef(doc.ref)].filter(Boolean).join(', '),
+          href: `/quotes/${doc.slug}`,
+        })),
         ...(q.length >= 2 ? suggestions : []).map((item, index) => ({ id: `s${index}`, kind: item.kind, label: item.label, href: item.href })),
       ]
     : recent.map((item, index) => ({ id: `r${index}`, kind: 'recent' as const, label: item, href: `/quotes?q=${encodeURIComponent(item)}` }))
@@ -133,9 +160,10 @@ export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChang
                   >
                     {option.kind === 'recent' ? <Clock aria-hidden="true" /> : option.kind === 'search' ? <Search aria-hidden="true" /> : null}
                     <span className="search-option-label">
-                      {option.kind === 'search' ? <>Search sayings for <strong>{option.label}</strong></> : option.label}
+                      {option.kind === 'search' ? <>Search sayings for <strong>{option.label}</strong></> : <span className="search-option-text">{option.label}</span>}
+                      {option.detail ? <span className="search-option-detail">{option.detail}</span> : null}
                     </span>
-                    {option.kind !== 'search' && option.kind !== 'recent' ? <span className="search-option-kind">{option.kind}</span> : null}
+                    {option.kind !== 'search' && option.kind !== 'recent' && option.kind !== 'result' ? <span className="search-option-kind">{option.kind}</span> : null}
                     {index === active ? <CornerDownLeft aria-hidden="true" className="search-option-enter" /> : null}
                   </li>
                 ))}

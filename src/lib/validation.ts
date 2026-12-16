@@ -24,7 +24,7 @@ export const quoteSearchSchema = z.object({
   source: optionalFilter,
   translator: optionalFilter,
   tag: optionalFilter,
-  sort: z.enum(['latest', 'oldest', 'scholar', 'source']).catch('latest'),
+  sort: z.enum(['relevance', 'latest', 'oldest', 'scholar', 'source']).catch('latest'),
   page: z.coerce.number().int().positive().max(5000).catch(1),
 })
 
@@ -32,7 +32,7 @@ export type QuoteSearchParams = z.infer<typeof quoteSearchSchema>
 
 export function parseQuoteSearchParams(value: Record<string, string | string[] | undefined>): QuoteSearchParams {
   const first = (input: string | string[] | undefined) => Array.isArray(input) ? input[0] : input
-  return quoteSearchSchema.parse({
+  const parsed = quoteSearchSchema.parse({
     q: first(value.q),
     scholar: first(value.scholar),
     category: first(value.category),
@@ -42,6 +42,13 @@ export function parseQuoteSearchParams(value: Record<string, string | string[] |
     sort: first(value.sort),
     page: first(value.page),
   })
+  // With a search term, best match is the default order; without one, newest first.
+  if (!first(value.sort) && parsed.q) parsed.sort = 'relevance'
+  return parsed
+}
+
+export function defaultQuoteSort(params: Pick<QuoteSearchParams, 'q'>): QuoteSearchParams['sort'] {
+  return params.q ? 'relevance' : 'latest'
 }
 
 const nullableText = (max: number) => z.preprocess(

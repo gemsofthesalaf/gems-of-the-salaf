@@ -2,15 +2,18 @@ import Link from 'next/link'
 import { Search, Send } from 'lucide-react'
 import { QuoteCard, Citation } from '@/components/quotes/QuoteCard'
 import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
-import { DataUnavailable, EmptyState } from '@/components/common/DataState'
+import { EmptyState } from '@/components/common/DataState'
 import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
 import { absoluteUrl, TELEGRAM_URL } from '@/lib/site'
 
-export const dynamic = 'force-dynamic'
+// Static home page, rebuilt at most every 10 minutes (the daily saying changes once a day).
+export const revalidate = 600
 
 export default async function HomePage() {
   const dayKey = new Date().toISOString().slice(0, 10)
   const [result, daily] = await Promise.all([getHomeData(), getQuoteOfTheDay(dayKey)])
+  // Throwing keeps the last good pre-built home page instead of caching an error state.
+  if (!result.ok) throw new Error('Home data unavailable')
   const editorsPick = result.ok && result.data.featured?.featured ? result.data.featured : null
   const top = editorsPick ?? (daily.ok ? daily.data : null) ?? (result.ok ? result.data.featured : null)
   const latest = result.ok ? result.data.latest.filter((quote) => quote.id !== top?.id).slice(0, 5) : []
@@ -36,9 +39,7 @@ export default async function HomePage() {
         ) : null}
       </section>
 
-      {!result.ok ? (
-        <div className="home-band"><section className="home-section"><DataUnavailable message={result.message} /></section></div>
-      ) : (
+      {(
         <div className="home-band">
           <div className="home-section home-columns">
             <div>
