@@ -9,13 +9,13 @@ const SCALES = [0.85, 1, 1.15, 1.3, 1.45]
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-hide-english', 'style'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-hide-english', 'data-text', 'style'] })
   return () => observer.disconnect()
 }
 const readSnapshot = () => {
   const root = document.documentElement
   const scale = Number.parseFloat(root.style.getPropertyValue('--arabic-scale')) || 1
-  return `${root.dataset.theme === 'dark' ? 'dark' : 'light'}|${root.dataset.hideEnglish === 'true' ? 'ar' : 'both'}|${scale}`
+  return `${root.dataset.theme === 'dark' ? 'dark' : 'light'}|${root.dataset.hideEnglish === 'true' ? 'ar' : 'both'}|${scale}|${root.dataset.text === 'large' ? 'large' : 'normal'}`
 }
 
 function save(key: string, value: string | null) {
@@ -35,7 +35,7 @@ export function setArabicScale(direction: 1 | -1): number {
 export function DisplaySettings() {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const [theme, language, scale] = useSyncExternalStore(subscribe, readSnapshot, () => 'light|both|1').split('|')
+  const [theme, language, scale, textSize] = useSyncExternalStore(subscribe, readSnapshot, () => 'light|both|1|normal').split('|')
 
   useEffect(() => {
     if (!open) return
@@ -51,6 +51,13 @@ export function DisplaySettings() {
     if (next === 'dark') root.dataset.theme = 'dark'
     else delete root.dataset.theme
     save('gems:theme', next)
+  }
+
+  function setTextSize(next: 'normal' | 'large') {
+    const root = document.documentElement
+    if (next === 'large') root.dataset.text = 'large'
+    else delete root.dataset.text
+    save('gems:text', next === 'large' ? 'large' : null)
   }
 
   function setLanguage(next: 'both' | 'ar') {
@@ -79,6 +86,13 @@ export function DisplaySettings() {
             <div className="segmented">
               <button type="button" aria-pressed={language === 'both'} onClick={() => setLanguage('both')}>Arabic + English</button>
               <button type="button" aria-pressed={language === 'ar'} onClick={() => setLanguage('ar')}>Arabic only</button>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Text size</legend>
+            <div className="segmented">
+              <button type="button" aria-pressed={textSize === 'normal'} onClick={() => setTextSize('normal')}>Normal</button>
+              <button type="button" aria-pressed={textSize === 'large'} onClick={() => setTextSize('large')}>Larger</button>
             </div>
           </fieldset>
           <fieldset>

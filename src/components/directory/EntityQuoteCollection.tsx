@@ -27,12 +27,12 @@ export async function EntityQuoteCollection({
   return (
     <section className="entity-quotes" aria-labelledby="entity-quotes-heading">
       <div className="results-heading-row">
-        <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? 'quote' : 'quotes'}</span><h2 id="entity-quotes-heading">{heading}</h2></div>
+        <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? 'saying' : 'sayings'}</span><h2 id="entity-quotes-heading">{heading}</h2></div>
         {result.data.total > 0 ? <p>Page {page} of {result.data.totalPages}</p> : null}
       </div>
       {result.data.items.length ? (
         <div className="quote-list">{result.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} />)}</div>
-      ) : <EmptyState title="No quotes yet" description="No quotes have been added here yet." />}
+      ) : <EmptyState title="No sayings yet" description="No sayings have been added here yet." />}
       <Pagination pathname={pathname} params={{}} page={page} totalPages={result.data.totalPages} />
     </section>
   )

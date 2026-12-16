@@ -36,7 +36,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <JsonLd value={schema} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Topics', href: '/categories' }, { label: category.name }]} />
       <header className="entity-hero"><h1>{category.name}</h1>{category.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{category.arabic_name}</p> : null}{category.description ? <p className="entity-description">{category.description}</p> : null}</header>
-      <EntityQuoteCollection heading={`Quotes on ${category.name}`} pathname={`/categories/${category.slug}`} filter={{ category: category.slug }} page={page} />
+      <EntityQuoteCollection heading={`Sayings on ${category.name}`} pathname={`/categories/${category.slug}`} filter={{ category: category.slug }} page={page} />
     </div>
   )
 }

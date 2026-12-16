@@ -51,6 +51,7 @@ export async function DirectoryListing({
         <h1>{title}</h1>
         <p>{description}</p>
       </header>
+      {query || !result.ok || result.data.total >= 20 ? (
       <form method="get" action={`/${kind}`} className="directory-search" role="search">
         <label htmlFor={`${kind}-search`} className="sr-only">Search {plural[kind]}</label>
         <div className="search-input-wrap">
@@ -60,6 +61,7 @@ export async function DirectoryListing({
         <button type="submit" className="btn btn-primary">Search</button>
         {query ? <Link href={`/${kind}`} className="btn btn-ghost">Clear</Link> : null}
       </form>
+      ) : null}
 
       {!result.ok ? <DataUnavailable message={result.message} /> : (
         <section aria-labelledby={`${kind}-results`}>
@@ -77,7 +79,7 @@ export async function DirectoryListing({
                     {item.secondary ? <p className="directory-secondary">{item.secondary}</p> : null}
                   </div>
                   {item.description ? <p className="directory-description">{item.description}</p> : null}
-                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'quote' : 'quotes'}</span><span>Read <ArrowRight aria-hidden="true" /></span></footer>
+                  <footer><span>{item.quoteCount.toLocaleString()} {item.quoteCount === 1 ? 'saying' : 'sayings'}</span><span>Read <ArrowRight aria-hidden="true" /></span></footer>
                 </Link>
               ))}
             </div>

@@ -17,7 +17,7 @@ const FIELDS: Array<{ key: keyof QuoteFilterOptions; param: FilterParam; label: 
 ]
 
 /** Search + filters; selects apply immediately, the text box on Enter. Works without JS via the form GET. */
-export function ArchiveFilters({ options, values, activeCount }: { options: QuoteFilterOptions | null; values: Values; activeCount: number }) {
+export function ArchiveFilters({ options, values, activeCount, counts }: { options: QuoteFilterOptions | null; values: Values; activeCount: number; counts?: Partial<Record<FilterParam, Record<string, number>>> | null }) {
   const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
   const [open, setOpen] = useState(false)
@@ -59,7 +59,7 @@ export function ArchiveFilters({ options, values, activeCount }: { options: Quot
       </div>
       <div className="filter-grid" id="filter-grid">
         {FIELDS.map((field) => (
-          <FilterSelect key={field.key} name={field.param} label={field.label} all={field.all} value={values[field.param]} options={options?.[field.key] ?? []} />
+          <FilterSelect key={field.key} name={field.param} label={field.label} all={field.all} value={values[field.param]} options={options?.[field.key] ?? []} counts={counts?.[field.param]} />
         ))}
         <label className="filter-field">
           <span>Sort</span>
@@ -77,13 +77,15 @@ export function ArchiveFilters({ options, values, activeCount }: { options: Quot
   )
 }
 
-function FilterSelect({ name, label, all, value, options }: { name: string; label: string; all: string; value?: string; options: FilterOption[] }) {
+function FilterSelect({ name, label, all, value, options, counts }: { name: string; label: string; all: string; value?: string; options: FilterOption[]; counts?: Record<string, number> }) {
+  // With counts, options with no matching sayings are hidden (unless selected) and the rest show their count.
+  const visible = counts ? options.filter((option) => (counts[option.slug] ?? 0) > 0 || option.slug === value) : options
   return (
     <label className="filter-field">
       <span>{label}</span>
       <select name={name} defaultValue={value ?? ''} key={value ?? ''}>
         <option value="">{all}</option>
-        {options.map((option) => <option key={option.id} value={option.slug}>{option.label}</option>)}
+        {visible.map((option) => <option key={option.id} value={option.slug}>{counts ? `${option.label} (${counts[option.slug] ?? 0})` : option.label}</option>)}
       </select>
     </label>
   )

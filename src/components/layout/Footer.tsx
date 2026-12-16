@@ -46,7 +46,7 @@ export function Footer() {
       </div>
       <div className="site-footer-bottom">
         <p>© {new Date().getFullYear()} Gems of the Salaf</p>
-        <p>Source details are shown only when they have been recorded.</p>
+        <p>Every saying shows its scholar and source.</p>
       </div>
     </footer>
   )

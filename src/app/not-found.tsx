@@ -9,10 +9,10 @@ export default function NotFound() {
     <div className="page-shell status-page">
       <SearchX aria-hidden="true" />
       <h1>This page could not be found.</h1>
-      <p>The link may be old, or the quote may have been moved.</p>
+      <p>The link may be old, or the saying may have moved.</p>
       <div className="button-row">
         <Link href="/" className="btn"><ArrowLeft aria-hidden="true" /> Home</Link>
-        <Link href="/quotes" className="btn btn-primary"><Search aria-hidden="true" /> Search quotes</Link>
+        <Link href="/quotes" className="btn btn-primary"><Search aria-hidden="true" /> Search sayings</Link>
       </div>
     </div>
   )

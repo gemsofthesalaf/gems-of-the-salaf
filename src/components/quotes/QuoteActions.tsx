@@ -102,7 +102,7 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
         {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Saved' : 'Save'}
       </button>
       <button type="button" className="btn" onClick={saveImage} disabled={rendering} aria-label="Save as image">
-        <ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Image'}
+        <ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Share as image'}
       </button>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
     </div>

@@ -39,7 +39,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
     const match = await getQuoteSlugByRef(refNo)
     if (match.ok && match.data) redirect(`/quotes/${match.data}`)
   }
-  const [quotes, filters] = await Promise.all([rankedSearch(params), getQuoteFilterOptions()])
+  const [quotes, filters, counts] = await Promise.all([rankedSearch(params), getQuoteFilterOptions(), facetCounts(params)])
 
   if (quotes.ok && quotes.data.total > 0 && params.page > quotes.data.totalPages) {
     redirect(buildQuoteUrl({ ...params, page: quotes.data.totalPages }))
@@ -56,7 +56,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
         <p>Search by words in Arabic or English, or narrow by scholar, topic, book, translator or tag.</p>
       </header>
 
-      <ArchiveFilters options={filterOptions} values={{ q: params.q, scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag, sort: params.sort }} activeCount={chips.length} />
+      <ArchiveFilters options={filterOptions} counts={counts} values={{ q: params.q, scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag, sort: params.sort }} activeCount={chips.length} />
 
       {!quotes.ok ? <DataUnavailable message={quotes.message} /> : (
         <section aria-labelledby="results-heading">
@@ -109,6 +109,27 @@ function activeFilterChips(params: QuoteSearchParams, options: QuoteFilterOption
 }
 
 const PAGE_SIZE = 18
+
+type FacetField = 'scholar' | 'category' | 'source' | 'translator' | 'tag'
+type FacetCounts = Partial<Record<FacetField, Record<string, number>>>
+
+/** How many sayings each filter option would show, given the search and the other filters. */
+async function facetCounts(params: QuoteSearchParams): Promise<FacetCounts | null> {
+  const index = await getSearchIndex()
+  if (!index) return null
+  const filters = { scholar: params.scholar, category: params.category, source: params.source, translator: params.translator, tag: params.tag }
+  const counts: FacetCounts = {}
+  for (const field of ['scholar', 'category', 'source', 'translator', 'tag'] as const) {
+    const tally: Record<string, number> = {}
+    for (const { doc } of index.search(params.q, { ...filters, [field]: undefined })) {
+      const keys = field === 'scholar' ? [doc.scholarSlug] : field === 'source' ? [doc.sourceSlug] : field === 'translator' ? [doc.translatorSlug]
+        : field === 'category' ? doc.topics.map(([slug]) => slug) : doc.tags.map(([slug]) => slug)
+      for (const key of keys) if (key) tally[key] = (tally[key] ?? 0) + 1
+    }
+    counts[field] = tally
+  }
+  return counts
+}
 
 /** Ranked search over the in-memory index; falls back to the database search if the index is unavailable. */
 async function rankedSearch(params: QuoteSearchParams): Promise<DataResult<QuoteSearchResult & { partial?: boolean }>> {

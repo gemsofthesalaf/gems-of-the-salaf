@@ -41,10 +41,10 @@ export default async function ScholarPage({ params, searchParams }: Props) {
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Scholars', href: '/scholars' }, { label: scholar.english_name }]} />
       <header className="entity-hero"><h1>{scholar.english_name}</h1>
         {scholar.arabic_name ? <p className="entity-arabic" lang="ar" dir="rtl">{scholar.arabic_name}</p> : null}
-        {scholar.death_year ? <div className="entity-meta-row"><span className="chip">d. {scholar.death_year}</span></div> : null}
+        {scholar.death_year ? <p className="entity-dates">Died {scholar.death_year}</p> : null}
         {scholar.biography ? <p className="entity-description">{scholar.biography}</p> : null}
       </header>
-      <EntityQuoteCollection heading={`Quotes from ${scholar.english_name}`} pathname={`/scholars/${scholar.slug}`} filter={{ scholar: scholar.slug }} page={page} />
+      <EntityQuoteCollection heading={`Sayings of ${scholar.english_name}`} pathname={`/scholars/${scholar.slug}`} filter={{ scholar: scholar.slug }} page={page} />
     </div>
   )
 }

@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Scholars',
   description: 'Browse the scholars quoted in Gems of the Salaf.',
   alternates: { canonical: '/scholars' },
-  openGraph: { title: 'Scholars', description: 'Browse scholars represented in the published quote archive.', url: '/scholars' },
+  openGraph: { title: 'Scholars', description: 'Browse the scholars quoted in Gems of the Salaf.', url: '/scholars' },
 }
 
 export default async function ScholarsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

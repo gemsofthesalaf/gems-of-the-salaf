@@ -554,3 +554,56 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .search-option:has(.search-option-detail) .search-option-label { white-space:normal; }
 .search-option:has(.search-option-detail) .search-option-text { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .partial-note { margin:0 0 .75rem; padding:.6rem .8rem; border-left:2px solid var(--navy); background:var(--wash); color:var(--soft-foreground); font-size:.95rem; }
+
+/* ---------- Home v3: calm first visit ---------- */
+.welcome { width:min(720px,calc(100% - 2.5rem)); margin:0 auto; padding:4rem 0 2.5rem; text-align:center; }
+.welcome-title { margin:0 0 .9rem; display:flex; flex-direction:column; align-items:center; gap:.35rem; }
+.welcome-title .ar { font-family:var(--font-naskh); font-weight:600; font-size:clamp(2.4rem,6vw,3.4rem); line-height:1.35; color:var(--navy); letter-spacing:0; }
+.welcome-title .en { font-family:var(--font-text); font-weight:500; font-size:clamp(1.25rem,2.6vw,1.6rem); color:var(--ink); letter-spacing:.01em; }
+.welcome-lede { max-width:30rem; margin:0 auto 1.75rem; color:var(--slate); font-size:1.05rem; line-height:1.6; }
+.welcome-search { max-width:560px; margin:0 auto; text-align:left; }
+
+.ornament { display:flex; align-items:center; justify-content:center; gap:.9rem; color:var(--navy); opacity:.55; margin:0 auto 1.75rem; }
+.ornament span { width:3.5rem; height:1px; background:currentColor; opacity:.6; }
+.ornament svg { width:14px; height:14px; }
+
+.today { width:min(680px,calc(100% - 2.5rem)); margin:0 auto; padding:1.5rem 0 3.5rem; text-align:center; }
+.today-label { margin:0 0 1.5rem; font-family:var(--font-ui); font-weight:500; font-size:.95rem; color:var(--slate); letter-spacing:.01em; }
+.today-text { display:block; color:inherit; }
+.today-arabic { margin:0; font-family:var(--font-naskh); font-size:calc(clamp(1.65rem,3.6vw,2.25rem) * var(--arabic-scale)); line-height:2.1; color:var(--ink); }
+.today-english { max-width:36rem; margin:1.25rem auto 0; font-family:var(--font-text); font-size:clamp(1.12rem,2vw,1.28rem); line-height:1.7; color:var(--soft-foreground); }
+.today .citation { margin-top:1.25rem; }
+.labeled-actions { margin-top:1.5rem; display:flex; justify-content:center; flex-wrap:wrap; gap:.5rem; }
+
+.home-section { padding:2.75rem 0; border-top:1px solid var(--rule); }
+.topic-tiles { list-style:none; margin:.75rem 0 0; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; }
+.topic-tiles a { min-height:84px; padding:.9rem 1rem; border:1px solid var(--rule); border-radius:8px; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; column-gap:.75rem; align-items:baseline; transition:background-color .15s, border-color .15s; }
+.topic-tiles a:hover { background:var(--wash); border-color:var(--rule-strong); }
+.tt-name { font-family:var(--font-text); font-size:1.08rem; color:var(--ink); }
+.tt-ar { grid-row:1; grid-column:2; font-family:var(--font-naskh); color:var(--navy); font-size:1.05rem; }
+.tt-count { grid-column:1/-1; color:var(--slate); font-size:.88rem; }
+
+/* Row actions: a single ⋯ menu instead of three icons per row */
+.row-menu .menu-right { right:0; left:auto; }
+.quote-row-actions { margin-right:-.5rem; }
+
+/* Larger text setting */
+:root[data-text="large"] { font-size:18px; }
+:root[data-text="large"] body { font-size:18px; }
+
+@media (max-width:960px) { .topic-tiles { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:760px) {
+  body { font-size:16.5px; }
+  .welcome { padding:2.25rem 0 1.75rem; width:calc(100% - 2rem); }
+  .welcome-lede { font-size:1rem; margin-bottom:1.25rem; }
+  .today { width:calc(100% - 2rem); padding:1rem 0 2.5rem; }
+  .today-arabic { font-size:calc(1.6rem * var(--arabic-scale)); }
+  .home-section { padding:2rem 0; }
+  .topic-tiles a { min-height:76px; padding:.8rem .85rem; }
+  .labeled-actions .btn { min-height:44px; }
+}
+@media (max-width:380px) { .topic-tiles { grid-template-columns:minmax(0,1fr); } }
+.entity-dates { margin:.6rem 0 0; color:var(--slate); }
+@media (max-width:760px) { .brand-english { display:block; font-size:.78rem; } }
+.home-narrow > * { max-width:780px; }
+.ornament svg { width:11px; height:11px; }

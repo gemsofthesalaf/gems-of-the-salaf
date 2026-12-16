@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: 'Topics',
   description: 'Browse sayings of the Salaf by topic.',
   alternates: { canonical: '/categories' },
-  openGraph: { title: 'Topics', description: 'Browse topics across the published quote archive.', url: '/categories' },
+  openGraph: { title: 'Topics', description: 'Browse sayings of the Salaf by topic.', url: '/categories' },
 }
 
 export default async function CategoriesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

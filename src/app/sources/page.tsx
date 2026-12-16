@@ -4,7 +4,7 @@ import { DirectoryListing } from '@/components/directory/DirectoryListing'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Sources',
-  description: 'Browse the books the quotes are taken from.',
+  description: 'Browse the books the sayings are taken from.',
   alternates: { canonical: '/sources' },
   openGraph: { title: 'Sources', description: 'Browse source works connected to published quotations.', url: '/sources' },
 }

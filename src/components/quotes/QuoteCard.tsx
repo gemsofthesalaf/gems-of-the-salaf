@@ -27,7 +27,7 @@ export function QuoteCard({
         <p className="quote-english"><Highlight text={quote.englishText} query={highlight} /></p>
       </Link>
       <footer className="quote-row-foot">
-        <Citation scholarName={quote.scholar.name} scholarSlug={quote.scholar.slug} deathYear={quote.scholar.deathYear} sourceTitle={sourceTitle} refNo={quote.refNo} />
+        <Citation scholarName={quote.scholar.name} scholarSlug={quote.scholar.slug} sourceTitle={sourceTitle} refNo={quote.refNo} />
         <div className="quote-row-actions">
           <QuoteCardActions
             quote={{ slug: quote.slug, arabicText: quote.arabicText, englishText: quote.englishText, scholarName: quote.scholar.name, scholarSlug: quote.scholar.slug, sourceTitle, refNo: quote.refNo }}
