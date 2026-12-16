@@ -2,7 +2,6 @@ import Link from 'next/link'
 import { Send } from 'lucide-react'
 import { Citation } from '@/components/quotes/QuoteCard'
 import { QuoteCardActions } from '@/components/quotes/QuoteCardActions'
-import { LogoMark } from '@/components/brand/LogoMark'
 import { ArchEdge } from '@/components/home/StarField'
 import { HomeSearch } from '@/components/home/HomeSearch'
 import { getHomeData, getQuoteOfTheDay } from '@/data/cached'
@@ -136,7 +135,6 @@ export default async function HomePage() {
       {/* 6. Night again: the daily habit. */}
       <section className="v4-night-cta" aria-labelledby="telegram-heading">
         <div className="v4-wrap v4-night-inner">
-          <LogoMark className="v4-night-mark" />
           <h2 id="telegram-heading" className="v4-h2">A new saying<br />every morning.</h2>
           <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn v4-btn-light"><Send aria-hidden="true" /> Follow on Telegram</a>
         </div>

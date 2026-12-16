@@ -650,9 +650,6 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .v4-examples a { color:#dce2ee; text-decoration:underline; text-decoration-color:rgba(255,255,255,.3); text-underline-offset:4px; min-height:32px; display:inline-flex; align-items:center; }
 .v4-examples a:hover { color:#ffffff; text-decoration-color:#d9b66b; }
 
-.starfield { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
-.starfield span { position:absolute; border-radius:50%; background:#ffffff; opacity:.2; animation:v4-twinkle 6s ease-in-out infinite; }
-@keyframes v4-twinkle { 0%,100% { opacity:.15; } 50% { opacity:.85; } }
 .arch-edge { position:absolute; left:0; right:0; bottom:-1px; z-index:1; width:100%; height:120px; fill:#ffffff; }
 
 /* 2. Today's saying */
@@ -711,7 +708,6 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 /* 6. Night call to action */
 .v4-night-cta { position:relative; isolation:isolate; padding:128px 0; background:radial-gradient(50% 60% at 50% 100%, rgba(43,62,110,.5) 0%, rgba(14,20,36,0) 70%), #0e1424; text-align:center; }
 .v4-night-inner { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:32px; }
-.v4-night-mark { width:40px; height:40px; color:#d9b66b; }
 .v4-night-cta .v4-h2 { color:#f4f6fa; }
 .v4-btn-light { min-height:52px; padding:0 24px; border:0; border-radius:10px; background:#ffffff; color:#14181f; font-size:16px; }
 .v4-btn-light:hover { background:#e9edf3; }
@@ -755,7 +751,6 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
   .v4-night-cta { padding:80px 0; }
   .v4-night-inner { gap:24px; }
 }
-@media (prefers-reduced-motion:reduce) { .starfield span { animation:none; opacity:.45; } }
 @media (max-width:760px) { .v4-section-head .text-link { min-height:44px; } }
 
 /* ---------- Motion: small, quick, and only in answer to navigation ---------- */
