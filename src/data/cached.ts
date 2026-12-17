@@ -20,7 +20,7 @@ function cachedRead<A extends unknown[], T>(key: string, read: (...args: A) => P
       return { ok: true, data: await shared(...args) }
     } catch (error) {
       if (error instanceof Error && /NEXT_|dynamic/i.test(error.message)) throw error
-      return { ok: false, message: 'The quotes could not be loaded. Please try again in a moment.' }
+      return { ok: false, message: 'The sayings could not be loaded. Please try again in a moment.' }
     }
   })
 }

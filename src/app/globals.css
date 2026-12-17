@@ -981,3 +981,5 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .search-field { position:relative; min-width:0; flex:1; display:flex; align-items:center; }
 .search-field svg { position:absolute; left:.9rem; width:1.05rem; height:1.05rem; color:var(--slate); pointer-events:none; }
 .search-field input { width:100%; min-height:44px; padding:.55rem .8rem .55rem 2.6rem; border:1px solid var(--rule-strong); border-radius:6px; background:var(--paper); }
+/* Shown whenever the page is a saved copy (offline, or the server could not be reached). */
+.saved-copy-banner { position:fixed; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top)); z-index:80; max-width:min(560px, calc(100vw - 24px)); padding:.55rem .9rem; border-radius:8px; background:var(--ink); color:var(--paper); font:500 14px/1.4 var(--font-ui), system-ui, sans-serif; box-shadow:0 6px 24px rgb(0 0 0 / .18); text-align:center; }

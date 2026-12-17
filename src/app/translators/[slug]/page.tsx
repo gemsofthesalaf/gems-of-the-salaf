@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
@@ -17,9 +18,9 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   const result = await getTranslatorBySlug(parsed.data)
   if (!result.ok || !result.data) return { title: 'Translator not found', robots: { index: false, follow: false } }
   const translator = result.data
-  const description = truncateDescription(translator.bio ?? `Browse published English renderings attributed to ${translator.name}.`)
+  const description = truncateDescription(translator.bio ?? `Sayings translated into English by ${translator.name}.`)
   const path = `/translators/${translator.slug}`
-  return { title: translator.name, description, alternates: { canonical: path }, openGraph: { title: translator.name, description, url: path, images: [] }, twitter: { card: 'summary', title: translator.name, description, images: [] } }
+  return { title: translator.name, description, alternates: { canonical: path }, ...shareMetadata(translator.name, description, path) }
 }
 
 export default async function TranslatorPage({ params, searchParams }: Props) {

@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og'
 import { getQuoteBySlug } from '@/data/cached'
 import { slugSchema } from '@/lib/validation'
 
-export const alt = 'A quote from Gems of the Salaf'
+export const alt = 'A saying from Gems of the Salaf'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 

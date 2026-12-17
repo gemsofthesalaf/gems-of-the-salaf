@@ -15,9 +15,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: '/icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     shortcuts: [
-      { name: 'Search quotes', url: '/quotes' },
-      { name: 'Saved quotes', url: '/saved' },
-      { name: 'Random gem', url: '/random' },
+      { name: 'Search sayings', url: '/quotes' },
+      { name: 'Saved sayings', url: '/saved' },
+      { name: 'Random saying', url: '/random' },
     ],
   }
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import { DirectoryListing } from '@/components/directory/DirectoryListing'
 
 export const dynamic = 'force-dynamic'
@@ -6,7 +7,7 @@ export const metadata: Metadata = {
   title: 'Scholars',
   description: 'Browse the scholars quoted in Gems of the Salaf.',
   alternates: { canonical: '/scholars' },
-  openGraph: { title: 'Scholars', description: 'Browse the scholars quoted in Gems of the Salaf.', url: '/scholars' },
+  ...shareMetadata('Scholars', 'Browse the scholars quoted in Gems of the Salaf.', '/scholars'),
 }
 
 export default async function ScholarsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

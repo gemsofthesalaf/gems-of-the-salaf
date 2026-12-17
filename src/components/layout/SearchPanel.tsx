@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type RefObject } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -39,14 +39,20 @@ function loadIndex(): Promise<SearchIndex | null> {
 }
 
 /** Search with suggestions as you type, keyboard selection and recent searches. */
-export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus }: { open: boolean; onOpenChange: (open: boolean) => void; initialQuery?: string; returnFocus?: RefObject<HTMLElement | null> }) {
   const router = useRouter()
   const listId = useId()
   const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  // Text typed into the home search field before the panel opened carries over.
+  const [wasOpen, setWasOpen] = useState(open)
+  if (wasOpen !== open) {
+    setWasOpen(open)
+    if (open) { setQuery(initialQuery); setActive(0) }
+  }
   const [suggestions, setSuggestions] = useState<Suggestion[]>([])
   // Bumped when recent searches are cleared so the list re-reads storage.
   const [recentVersion, setRecentVersion] = useState(0)
-  const [active, setActive] = useState(0)
   const requestId = useRef(0)
   const [index, setIndex] = useState<SearchIndex | null>(null)
 
@@ -111,7 +117,14 @@ export function SearchPanel({ open, onOpenChange }: { open: boolean; onOpenChang
     >
       <Dialog.Portal>
         <Dialog.Overlay className="overlay" />
-        <Dialog.Content className="search-dialog" aria-describedby={undefined}>
+        <Dialog.Content
+          className="search-dialog"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            const target = returnFocus?.current
+            if (target && target.isConnected) { event.preventDefault(); target.focus({ preventScroll: true }) }
+          }}
+        >
           <Dialog.Title className="sr-only">Search the archive</Dialog.Title>
           <form
             action="/quotes"

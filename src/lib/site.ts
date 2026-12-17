@@ -35,3 +35,17 @@ export function truncateDescription(value: string, length = 155): string {
 export function safeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c')
 }
+
+export const DEFAULT_SHARE_IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: 'Gems of the Salaf: sayings of the Salaf in Arabic and English' }
+
+/**
+ * Complete sharing metadata for one page. A page-level `openGraph` object replaces the site-wide one
+ * instead of merging with it, so every page must carry the site name, locale and an image itself.
+ * Pass `ownImage: true` where an opengraph-image file next to the page supplies the picture.
+ */
+export function shareMetadata(title: string, description: string, url: string, { type = 'website', ownImage = false }: { type?: 'website' | 'article'; ownImage?: boolean } = {}) {
+  return {
+    openGraph: { title, description, url, siteName: SITE_NAME, locale: 'en_US', type, ...(ownImage ? {} : { images: [DEFAULT_SHARE_IMAGE] }) },
+    twitter: { card: 'summary_large_image' as const, title, description, ...(ownImage ? {} : { images: [DEFAULT_SHARE_IMAGE.url] }) },
+  }
+}

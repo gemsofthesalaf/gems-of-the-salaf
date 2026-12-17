@@ -14,7 +14,7 @@ export type DataResult<T> =
 
 const unavailable = <T>(): DataResult<T> => ({
   ok: false,
-  message: 'The quotes could not be loaded. Please try again in a moment.',
+  message: 'The sayings could not be loaded. Please try again in a moment.',
 })
 
 async function withPublicClient<T>(
@@ -116,7 +116,12 @@ export function getQuoteSlugByRef(refNo: number): Promise<DataResult<string | nu
   return withPublicClient(async (client) => {
     if (!Number.isSafeInteger(refNo) || refNo < 1) return null
     const { data, error } = await client.from('quotes').select('slug').eq('status', 'published').eq('ref_no' as 'slug', refNo as unknown as string).maybeSingle()
-    if (error) return null
+    // A database without migration 006 has no ref_no column: that is a real "not found".
+    // Any other error must throw, so a brief outage is not cached as "no such saying".
+    if (error) {
+      if (error.code === '42703' || /ref_no/.test(error.message ?? '')) return null
+      assertNoError(error)
+    }
     return (data as { slug: string } | null)?.slug ?? null
   })
 }

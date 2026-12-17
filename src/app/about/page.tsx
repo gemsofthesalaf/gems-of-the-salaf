@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import Link from 'next/link'
 import { ArrowRight, BookOpen, CheckCircle2, Languages, Send } from 'lucide-react'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
   title: 'About',
   description: 'What Gems of the Salaf is and how each saying is recorded.',
   alternates: { canonical: '/about' },
-  openGraph: { title: 'About Gems of the Salaf', description: 'What Gems of the Salaf is and how each saying is recorded.', url: '/about' },
+  ...shareMetadata('About Gems of the Salaf', 'What Gems of the Salaf is and how each saying is recorded.', '/about'),
 }
 
 export default function AboutPage() {

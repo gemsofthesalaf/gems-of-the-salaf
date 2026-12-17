@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { Monogram } from '@/components/brand/Monogram'
@@ -19,9 +20,9 @@ export async function generateMetadata({ params }: Pick<Props, 'params'>): Promi
   const result = await getScholarBySlug(parsed.data)
   if (!result.ok || !result.data) return { title: 'Scholar not found', robots: { index: false, follow: false } }
   const scholar = result.data
-  const description = truncateDescription(scholar.biography ?? `Browse published quotations attributed to ${scholar.english_name}.`)
+  const description = truncateDescription(scholar.biography ?? `Sayings of ${scholar.english_name}, in Arabic and English with their sources.`)
   const path = `/scholars/${scholar.slug}`
-  return { title: scholar.english_name, description, alternates: { canonical: path }, openGraph: { title: scholar.english_name, description, url: path, images: [] }, twitter: { card: 'summary', title: scholar.english_name, description, images: [] } }
+  return { title: scholar.english_name, description, alternates: { canonical: path }, ...shareMetadata(scholar.english_name, description, path) }
 }
 
 export default async function ScholarPage({ params, searchParams }: Props) {

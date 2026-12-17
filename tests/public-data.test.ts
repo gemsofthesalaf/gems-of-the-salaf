@@ -244,6 +244,6 @@ describe('public quote boundary', () => {
 
   it('returns a generic failure if client construction fails', async () => {
     vi.mocked(createPublicClient).mockImplementation(() => { throw new Error('private configuration detail') })
-    expect(await getPublishedQuoteCount()).toEqual({ ok: false, message: 'The quotes could not be loaded. Please try again in a moment.' })
+    expect(await getPublishedQuoteCount()).toEqual({ ok: false, message: 'The sayings could not be loaded. Please try again in a moment.' })
   })
 })

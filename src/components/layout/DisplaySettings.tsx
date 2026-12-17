@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
+import { usePopover } from '@/lib/use-popover'
 import { ALargeSmall } from 'lucide-react'
 
 // Reader settings live on <html> (data-theme, data-hide-english, --arabic-scale) and in
@@ -37,14 +38,7 @@ export function DisplaySettings() {
   const ref = useRef<HTMLDivElement>(null)
   const [theme, language, scale, textSize] = useSyncExternalStore(subscribe, readSnapshot, () => 'light|both|1|normal').split('|')
 
-  useEffect(() => {
-    if (!open) return
-    const onPointer = (event: PointerEvent) => { if (!ref.current?.contains(event.target as Node)) setOpen(false) }
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey) }
-  }, [open])
+  usePopover(ref, open, setOpen, { menu: false })
 
   function setTheme(next: 'light' | 'dark') {
     const root = document.documentElement

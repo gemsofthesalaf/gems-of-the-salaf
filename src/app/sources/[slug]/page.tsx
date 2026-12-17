@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
@@ -13,13 +14,13 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<s
 
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const parsed = slugSchema.safeParse((await params).slug)
-  if (!parsed.success) return { title: 'Source not found', robots: { index: false, follow: false } }
+  if (!parsed.success) return { title: 'Book not found', robots: { index: false, follow: false } }
   const result = await getSourceBySlug(parsed.data)
-  if (!result.ok || !result.data) return { title: 'Source not found', robots: { index: false, follow: false } }
+  if (!result.ok || !result.data) return { title: 'Book not found', robots: { index: false, follow: false } }
   const source = result.data
-  const description = truncateDescription(`Browse published quotations recorded from ${source.title}${source.author ? ` by ${source.author}` : ''}.`)
+  const description = truncateDescription(`Sayings recorded in ${source.title}${source.author ? ` by ${source.author}` : ''}, in Arabic and English.`)
   const path = `/sources/${source.slug}`
-  return { title: source.title, description, alternates: { canonical: path }, openGraph: { title: source.title, description, url: path, images: [] }, twitter: { card: 'summary', title: source.title, description, images: [] } }
+  return { title: source.title, description, alternates: { canonical: path }, ...shareMetadata(source.title, description, path) }
 }
 
 export default async function SourcePage({ params, searchParams }: Props) {

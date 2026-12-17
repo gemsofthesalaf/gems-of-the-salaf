@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, SlidersHorizontal } from 'lucide-react'
 import type { FilterOption, QuoteFilterOptions } from '@/data/public'
@@ -22,17 +22,33 @@ export function ArchiveFilters({ options, values, activeCount, counts }: { optio
   const formRef = useRef<HTMLFormElement>(null)
   const [open, setOpen] = useState(false)
 
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (pending.current) clearTimeout(pending.current) }, [])
+
   function submit() {
+    if (pending.current) clearTimeout(pending.current)
     const form = formRef.current
     if (!form) return
     const query = new URLSearchParams()
     const data = new FormData(form)
-    const defaultSort = String(data.get('q') ?? '').trim() ? 'relevance' : 'latest'
+    const q = String(data.get('q') ?? '').trim()
+    const newDefault = q ? 'relevance' : 'latest'
+    // The sort the page loaded with was the default for the old search, not a choice the reader made;
+    // keep it only if the reader changed it, so a new search is ranked by best match.
+    const oldDefault = values.q ? 'relevance' : 'latest'
     for (const [key, value] of data.entries()) {
       const text = String(value).trim()
-      if (text && !(key === 'sort' && text === defaultSort)) query.set(key, text)
+      if (!text) continue
+      if (key === 'sort' && (text === newDefault || text === oldDefault || (text === 'relevance' && !q))) continue
+      query.set(key, text)
     }
     router.push(query.size ? `/quotes?${query}` : '/quotes', { scroll: false })
+  }
+
+  // Keyboard users arrowing through a closed select change its value on every press; wait for them to settle.
+  function submitSoon() {
+    if (pending.current) clearTimeout(pending.current)
+    pending.current = setTimeout(submit, 450)
   }
 
   return (
@@ -44,10 +60,10 @@ export function ArchiveFilters({ options, values, activeCount, counts }: { optio
       role="search"
       data-open={open}
       onSubmit={(event) => { event.preventDefault(); submit() }}
-      onChange={(event) => { if ((event.target as HTMLElement).tagName === 'SELECT') submit() }}
+      onChange={(event) => { if ((event.target as HTMLElement).tagName === 'SELECT') submitSoon() }}
     >
       <div className="archive-search">
-        <label htmlFor="archive-search" className="sr-only">Search quotes</label>
+        <label htmlFor="archive-search" className="sr-only">Search sayings</label>
         <div className="search-input-wrap">
           <Search aria-hidden="true" />
           <input id="archive-search" name="q" type="search" maxLength={200} key={values.q} defaultValue={values.q} placeholder="Search sayings…" />
@@ -63,13 +79,13 @@ export function ArchiveFilters({ options, values, activeCount, counts }: { optio
         ))}
         <label className="filter-field">
           <span>Sort</span>
-          <select name="sort" defaultValue={values.sort} key={values.sort}>
+          <SyncedSelect name="sort" value={values.sort}>
             {values.q ? <option value="relevance">Best match</option> : null}
             <option value="latest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="scholar">Scholar A–Z</option>
-            <option value="source">Source A–Z</option>
-          </select>
+            <option value="source">Book A–Z</option>
+          </SyncedSelect>
         </label>
       </div>
       <noscript><button type="submit" className="btn" style={{ marginTop: '.75rem' }}>Apply filters</button></noscript>
@@ -83,10 +99,18 @@ function FilterSelect({ name, label, all, value, options, counts }: { name: stri
   return (
     <label className="filter-field">
       <span>{label}</span>
-      <select name={name} defaultValue={value ?? ''} key={value ?? ''}>
+      <SyncedSelect name={name} value={value ?? ''}>
         <option value="">{all}</option>
         {visible.map((option) => <option key={option.id} value={option.slug}>{counts ? `${option.label} (${counts[option.slug] ?? 0})` : option.label}</option>)}
-      </select>
+      </SyncedSelect>
     </label>
   )
+}
+
+// A select that follows the URL after navigation without being re-mounted, so keyboard focus stays on it.
+function SyncedSelect({ name, value, children }: { name: string; value: string; children: ReactNode }) {
+  const [current, setCurrent] = useState(value)
+  const [seen, setSeen] = useState(value)
+  if (seen !== value) { setSeen(value); setCurrent(value) }
+  return <select name={name} value={current} onChange={(event) => setCurrent(event.target.value)}>{children}</select>
 }

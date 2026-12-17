@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/common/Breadcrumbs'
 import { DataUnavailable } from '@/components/common/DataState'
@@ -13,13 +14,13 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<s
 
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
   const parsed = slugSchema.safeParse((await params).slug)
-  if (!parsed.success) return { title: 'Category not found', robots: { index: false, follow: false } }
+  if (!parsed.success) return { title: 'Topic not found', robots: { index: false, follow: false } }
   const result = await getCategoryBySlug(parsed.data)
-  if (!result.ok || !result.data) return { title: 'Category not found', robots: { index: false, follow: false } }
+  if (!result.ok || !result.data) return { title: 'Topic not found', robots: { index: false, follow: false } }
   const category = result.data
-  const description = truncateDescription(category.description ?? `Browse published quotations in the ${category.name} category.`)
+  const description = truncateDescription(category.description ?? `Sayings of the Salaf on ${category.name}, in Arabic and English with their sources.`)
   const path = `/categories/${category.slug}`
-  return { title: category.name, description, alternates: { canonical: path }, openGraph: { title: category.name, description, url: path, images: [] }, twitter: { card: 'summary', title: category.name, description, images: [] } }
+  return { title: category.name, description, alternates: { canonical: path }, ...shareMetadata(category.name, description, path) }
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

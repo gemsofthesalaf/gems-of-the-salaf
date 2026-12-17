@@ -3,7 +3,7 @@ import { getRandomQuoteSlug } from '@/data/public'
 
 export const dynamic = 'force-dynamic'
 
-/** Sends the visitor to a random published quote ("Random gem"). */
+/** Sends the visitor to a random published saying ("Random saying"). */
 export async function GET(request: Request) {
   const result = await getRandomQuoteSlug()
   const target = result.ok && result.data ? `/quotes/${result.data}` : '/quotes'

@@ -9,7 +9,7 @@ import { QuoteActions } from '@/components/quotes/QuoteActions'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { KeyboardPager } from '@/components/quotes/KeyboardPager'
 import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes } from '@/data/cached'
-import { absoluteUrl, truncateDescription } from '@/lib/site'
+import { absoluteUrl, shareMetadata, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
 import { formatRef } from '@/lib/quote-text'
 
@@ -24,9 +24,9 @@ type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const parsed = slugSchema.safeParse((await params).slug)
-  if (!parsed.success) return { title: 'Quote not found', robots: { index: false, follow: false } }
+  if (!parsed.success) return { title: 'Saying not found', robots: { index: false, follow: false } }
   const result = await getQuoteBySlug(parsed.data)
-  if (!result.ok || !result.data) return { title: 'Quote not found', robots: { index: false, follow: false } }
+  if (!result.ok || !result.data) return { title: 'Saying not found', robots: { index: false, follow: false } }
 
   const quote = result.data
   const title = `A saying of ${quote.scholar.english_name}`
@@ -37,8 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path, type: 'article' },
-    twitter: { card: 'summary_large_image', title, description },
+    ...shareMetadata(title, description, path, { type: 'article', ownImage: true }),
   }
 }
 

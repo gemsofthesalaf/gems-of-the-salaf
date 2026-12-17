@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { shareMetadata } from '@/lib/site'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { X } from 'lucide-react'
@@ -18,13 +19,9 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Sayings',
-  description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
+  description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, book, translator or tag.',
   alternates: { canonical: '/quotes' },
-  openGraph: {
-    title: 'Sayings',
-    description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, source, translator or tag.',
-    url: '/quotes',
-  },
+  ...shareMetadata('Sayings', 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, book, translator or tag.', '/quotes'),
 }
 
 type RawSearchParams = Promise<Record<string, string | string[] | undefined>>
@@ -110,7 +107,7 @@ export default async function QuotesPage({ searchParams }: { searchParams: RawSe
 const CHIP_FIELDS = [
   ['scholar', 'Scholar', 'scholars'],
   ['category', 'Topic', 'categories'],
-  ['source', 'Source', 'sources'],
+  ['source', 'Book', 'sources'],
   ['translator', 'Translator', 'translators'],
   ['tag', 'Tag', 'tags'],
 ] as const

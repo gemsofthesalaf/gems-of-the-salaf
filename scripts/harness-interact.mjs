@@ -80,7 +80,7 @@ await check('A+ enlarges Arabic and persists', async () => {
 })
 
 await check('"Image" downloads a PNG quote card', async () => {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as image' }).click()])
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Share as image' }).click()])
   const file = `${out}/quote-card.png`
   await download.saveAs(file)
   assert(download.suggestedFilename().endsWith('.png'), download.suggestedFilename())

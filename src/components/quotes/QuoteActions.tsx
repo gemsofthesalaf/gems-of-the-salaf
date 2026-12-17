@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { usePopover } from '@/lib/use-popover'
 import { Bookmark, BookmarkCheck, ChevronDown, Copy, ImageDown, Languages, Link as LinkIcon, Share2 } from 'lucide-react'
 import { toast } from '@/components/common/Toast'
 import { writeClipboard } from '@/lib/clipboard'
@@ -17,22 +18,7 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
   const saved = useIsSaved(quote.slug)
   const menuRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!menuOpen) return
-    menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
-    const onPointer = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false)
-        menuRef.current?.querySelector<HTMLButtonElement>('[aria-haspopup]')?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey) }
-  }, [menuOpen])
+  const closeMenu = usePopover(menuRef, menuOpen, setMenuOpen)
 
   function announce(text: string, showToast = true) {
     setMessage(text)
@@ -40,7 +26,7 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
   }
 
   async function copy(kind: CopyMode | 'link') {
-    setMenuOpen(false)
+    closeMenu()
     try {
       await writeClipboard(kind === 'link' ? canonicalUrl : quoteClipboardText(quote, canonicalUrl, kind))
       announce({ both: 'Arabic and English copied', arabic: 'Arabic copied', english: 'English copied', link: 'Link copied' }[kind])
@@ -85,7 +71,7 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
   }
 
   return (
-    <div className="quote-actions" aria-label="Quote actions" role="group">
+    <div className="quote-actions" aria-label="Saying actions" role="group">
       <div className="menu-anchor" ref={menuRef}>
         <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { setMenuUp(opensUpward(event.currentTarget, 210)); setMenuOpen((open) => !open) }}>
           <Copy aria-hidden="true" /> Copy <ChevronDown aria-hidden="true" />
@@ -103,7 +89,7 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
       <button type="button" className="btn" aria-pressed={saved} onClick={() => announce(toggleSaved(quote) ? 'Saved to this device' : 'Removed from saved')}>
         {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Saved' : 'Save'}
       </button>
-      <button type="button" className="btn" onClick={saveImage} disabled={rendering} aria-label="Save as image">
+      <button type="button" className="btn" onClick={saveImage} disabled={rendering}>
         <ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Share as image'}
       </button>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>

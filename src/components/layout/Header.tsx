@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -38,20 +38,30 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Remember what opened search so focus can go back there when it closes (keyboard and screen-reader users).
+  const searchOpener = useRef<HTMLElement | null>(null)
+  const [initialQuery, setInitialQuery] = useState('')
+  const openSearch = useCallback((initial = '') => {
+    const focused = document.activeElement
+    searchOpener.current = focused instanceof HTMLElement && focused !== document.body ? focused : null
+    setInitialQuery(initial)
+    setSearchOpen(true)
+  }, [])
+
   useEffect(() => {
-    const open = () => setSearchOpen(true)
+    const open = (event: Event) => openSearch(event instanceof CustomEvent && typeof event.detail === 'string' ? event.detail : '')
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       const typing = target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
       if (!typing && !event.metaKey && !event.ctrlKey && !event.altKey && event.key === '/') {
         event.preventDefault()
-        setSearchOpen(true)
+        openSearch()
       }
     }
     window.addEventListener(OPEN_SEARCH_EVENT, open)
     window.addEventListener('keydown', onKey)
     return () => { window.removeEventListener(OPEN_SEARCH_EVENT, open); window.removeEventListener('keydown', onKey) }
-  }, [])
+  }, [openSearch])
 
   if (pathname.startsWith('/admin')) return null
 
@@ -73,7 +83,7 @@ export function Header() {
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="icon-circle header-search" onClick={() => setSearchOpen(true)} aria-label="Search the archive (press /)">
+          <button type="button" className="icon-circle header-search" onClick={() => openSearch()} aria-label="Search the archive (press /)">
             <Search aria-hidden="true" />
           </button>
           <DisplaySettings />
@@ -108,7 +118,7 @@ export function Header() {
           </Dialog.Root>
         </div>
       </div>
-      <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} />
+      <SearchPanel open={searchOpen} onOpenChange={setSearchOpen} initialQuery={initialQuery} returnFocus={searchOpener} />
     </header>
   )
 }

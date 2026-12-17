@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { usePopover } from '@/lib/use-popover'
 import { Bookmark, BookmarkCheck, Copy, MoreHorizontal, Share2 } from 'lucide-react'
 import { toast } from '@/components/common/Toast'
 import { writeClipboard } from '@/lib/clipboard'
@@ -19,18 +20,10 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
   const [up, setUp] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!open) return
-    ref.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus()
-    const onPointer = (event: PointerEvent) => { if (!ref.current?.contains(event.target as Node)) setOpen(false) }
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', onPointer)
-    document.addEventListener('keydown', onKey)
-    return () => { document.removeEventListener('pointerdown', onPointer); document.removeEventListener('keydown', onKey) }
-  }, [open])
+  const close = usePopover(ref, open, setOpen)
 
   async function copy() {
-    setOpen(false)
+    close()
     try {
       await writeClipboard(quoteClipboardText(quote, url))
       toast('Copied with source')
@@ -40,7 +33,7 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
   }
 
   async function share() {
-    setOpen(false)
+    close()
     try {
       if (navigator.share) {
         await navigator.share({ title: 'Gems of the Salaf', text: quoteClipboardText(quote, url).replace(`\n${url}`, ''), url })
@@ -50,12 +43,13 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
       toast('Link copied')
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return
-      toast('Could not share')
+      // Same fallback as the saying page: if the share sheet fails, copy the link instead.
+      try { await writeClipboard(url); toast('Link copied') } catch { toast('Could not share') }
     }
   }
 
   function save() {
-    setOpen(false)
+    close()
     toast(toggleSaved(quote) ? 'Saved' : 'Removed from saved')
   }
 
