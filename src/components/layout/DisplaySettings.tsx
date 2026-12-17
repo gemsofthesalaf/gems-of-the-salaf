@@ -74,8 +74,8 @@ export function DisplaySettings() {
           <fieldset>
             <legend>Theme</legend>
             <div className="segmented">
-              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')} aria-label="Switch to light mode">Light</button>
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')} aria-label="Switch to dark mode">Dark</button>
+              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>Light</button>
+              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Dark</button>
             </div>
           </fieldset>
           <fieldset>

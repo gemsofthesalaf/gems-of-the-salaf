@@ -97,7 +97,7 @@ await check('Save then Saved page lists the quote', async () => {
 await check('theme toggle switches to dark and persists', async () => {
   await page.goto(base + '/', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.getByRole('button', { name: 'Reading settings' }).click()
-  await page.getByRole('button', { name: 'Switch to dark mode' }).click()
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'not dark')
   await page.reload({ waitUntil: 'load' }).then(() => page.waitForTimeout(400))
   assert(await page.evaluate(() => document.documentElement.dataset.theme) === 'dark', 'not persisted')
@@ -105,7 +105,7 @@ await check('theme toggle switches to dark and persists', async () => {
   await page.goto(base + '/quotes/sample-quote-3', { waitUntil: 'load' }).then(() => page.waitForTimeout(600))
   await page.screenshot({ path: `${out}/dark-quote.png` })
   await page.getByRole('button', { name: 'Reading settings' }).click()
-  await page.getByRole('button', { name: 'Switch to light mode' }).click()
+  await page.getByRole('button', { name: 'Light', exact: true }).click()
 })
 
 

@@ -75,10 +75,9 @@ export default async function QuoteDetailPage({ params }: Props) {
 
   // Snippets for "Up next" and the scholar's saying count come from the cached search index.
   const index = await getSearchIndex()
-  const snippet = (slug: string) => {
-    const doc = index?.docs.find((item) => item.slug === slug)
-    return doc ? doc.en.split(/\s+/).slice(0, 14).join(' ') + (doc.en.split(/\s+/).length > 14 ? '…' : '') : ''
-  }
+  const firstWords = (text: string, count: number) => { const words = text.trim().split(/\s+/); return words.slice(0, count).join(' ') + (words.length > count ? '…' : '') }
+  const snippet = (slug: string) => { const doc = index?.docs.find((item) => item.slug === slug); return doc ? firstWords(doc.en, 14) : '' }
+  const arabicSnippet = (slug: string) => { const doc = index?.docs.find((item) => item.slug === slug); return doc?.ar ? firstWords(doc.ar, 10) : '' }
   const scholarCount = index ? index.docs.filter((doc) => doc.scholarSlug === quote.scholar.slug).length : null
   const ref = formatRef(quote.refNo)
   const next = adjacent.ok ? adjacent.data.older : null
@@ -118,6 +117,7 @@ export default async function QuoteDetailPage({ params }: Props) {
               {next ? (
                 <Link href={`/quotes/${next.slug}`} className="up-next-card" rel="next">
                   <span className="up-next-label">Up next <ArrowRight aria-hidden="true" /></span>
+                  {arabicSnippet(next.slug) ? <span className="up-next-ar" lang="ar" dir="rtl">{arabicSnippet(next.slug)}</span> : null}
                   <span className="up-next-text">{snippet(next.slug)}</span>
                   <span className="up-next-by">{next.scholarName}</span>
                 </Link>

@@ -44,6 +44,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
   // Bumped when recent searches are cleared so the list re-reads storage.
   const [recentVersion, setRecentVersion] = useState(0)
   const requestId = useRef(0)
+  const inputRef = useRef<HTMLInputElement>(null)
   const [results, setResults] = useState<SayingResult[]>([])
 
   useEffect(() => {
@@ -119,6 +120,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
             <Search aria-hidden="true" />
             <label htmlFor="dialog-search" className="sr-only">Search words, scholars, books or topics</label>
             <input
+              ref={inputRef}
               id="dialog-search"
               name="q"
               type="search"
@@ -138,7 +140,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
                 if (event.key === 'ArrowUp') { event.preventDefault(); setActive((index) => Math.max(0, index - 1)) }
               }}
             />
-            {query ? <button type="button" className="btn btn-icon" aria-label="Clear search" onClick={() => setQuery('')}><X aria-hidden="true" /></button> : null}
+            {query ? <button type="button" className="btn btn-icon" aria-label="Clear search" onClick={() => { setQuery(''); setActive(0); inputRef.current?.focus() }}><X aria-hidden="true" /></button> : null}
           </form>
 
           {options.length ? (
