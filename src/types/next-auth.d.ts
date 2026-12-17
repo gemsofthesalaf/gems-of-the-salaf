@@ -7,6 +7,7 @@ declare module 'next-auth' {
       id: string
       role: 'admin' | null
       credentialVersion?: string
+      loginAt?: number
       name?: string | null
       email?: string | null
       image?: string | null

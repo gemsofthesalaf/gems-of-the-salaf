@@ -546,7 +546,7 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .segmented button+button,.segmented output+button { border-left:1px solid var(--rule-strong); }
 .segmented button[aria-pressed="true"] { background:var(--navy); color:var(--on-navy); }
 .size-control output { flex:1; display:grid; place-items:center; border-left:1px solid var(--rule-strong); font-variant-numeric:tabular-nums; font-size:.9rem; }
-:root[data-hide-english="true"] .quote-english,:root[data-hide-english="true"] .reading-english,:root[data-hide-english="true"] .detail-english { display:none; }
+:root[data-hide-english="true"] .quote-english,:root[data-hide-english="true"] .reading-english,:root[data-hide-english="true"] .detail-english,:root[data-hide-english="true"] .v4-today-en { display:none; }
 .search-tips { margin:.25rem 0 1rem; padding-left:1.1rem; color:var(--slate); display:grid; gap:.25rem; }
 .search-dialog input[type="search"]::-webkit-search-cancel-button { display:none; }
 .search-dialog input[type="search"] { -webkit-appearance:none; appearance:none; }
@@ -998,3 +998,13 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
   .admin-filter-bar > * { min-width:0; }
 }
 .admin-ref { display:block; margin-top:.2rem; color:var(--muted-foreground); font:500 .72rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing:.02em; }
+/* Review fixes */
+.saved-loading { min-height:40vh; }
+/* The header lines up with the page content on every screen width. */
+.site-header-inner { width:min(1200px,calc(100% - 48px)); }
+@media (max-width:760px) { .site-header-inner { width:calc(100% - 40px); } }
+/* "Today's saying" label: 4.5:1 contrast on the dark background. */
+:root[data-theme="dark"] .v4-kicker { color:#9aa3b5; }
+/* The "/" shortcut means nothing on touch screens. */
+@media (hover:none) { .search-shortcut-hint { display:none; } }
+.monogram[lang="ar"] { font-weight:700; }

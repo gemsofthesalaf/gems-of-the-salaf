@@ -5,9 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Clock, CornerDownLeft, Search, Shuffle, X } from 'lucide-react'
-import type { Suggestion } from '@/app/api/suggest/route'
-import { SearchIndex, type SearchDoc } from '@/lib/search-engine'
-import { formatRef } from '@/lib/quote-text'
+import type { SayingResult, Suggestion } from '@/app/api/suggest/route'
 
 const RECENT_KEY = 'gems:recent-searches'
 const RECENT_MAX = 6
@@ -28,15 +26,7 @@ function rememberSearch(q: string) {
 
 type Option = { id: string; kind: 'search' | 'recent' | 'result' | Suggestion['kind']; label: string; href: string; detail?: string }
 
-// Loaded once per visit, then every keystroke searches locally in a few milliseconds.
-let indexPromise: Promise<SearchIndex | null> | null = null
-function loadIndex(): Promise<SearchIndex | null> {
-  indexPromise ??= fetch('/api/search-index')
-    .then((response) => (response.ok ? response.json() : null))
-    .then((data: { docs?: SearchDoc[] } | null) => (data?.docs ? new SearchIndex(data.docs) : null))
-    .catch(() => { indexPromise = null; return null })
-  return indexPromise
-}
+
 
 /** Search with suggestions as you type, keyboard selection and recent searches. */
 export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus }: { open: boolean; onOpenChange: (open: boolean) => void; initialQuery?: string; returnFocus?: RefObject<HTMLElement | null> }) {
@@ -54,14 +44,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
   // Bumped when recent searches are cleared so the list re-reads storage.
   const [recentVersion, setRecentVersion] = useState(0)
   const requestId = useRef(0)
-  const [index, setIndex] = useState<SearchIndex | null>(null)
-
-  useEffect(() => {
-    if (!open || index) return
-    let cancelled = false
-    loadIndex().then((loaded) => { if (!cancelled && loaded) setIndex(loaded) })
-    return () => { cancelled = true }
-  }, [open, index])
+  const [results, setResults] = useState<SayingResult[]>([])
 
   useEffect(() => {
     const q = query.trim()
@@ -70,8 +53,8 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
     const timer = window.setTimeout(async () => {
       try {
         const response = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`)
-        const data = (await response.json()) as { suggestions: Suggestion[] }
-        if (id === requestId.current) setSuggestions(data.suggestions)
+        const data = (await response.json()) as { suggestions: Suggestion[]; results?: SayingResult[] }
+        if (id === requestId.current) { setSuggestions(data.suggestions); setResults(data.results ?? []) }
       } catch { /* offline: plain search still works */ }
     }, 120)
     return () => window.clearTimeout(timer)
@@ -83,12 +66,12 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
   const options: Option[] = q
     ? [
         { id: 'search', kind: 'search', label: q, href: `/quotes?q=${encodeURIComponent(q)}` },
-        ...(index && q.length >= 2 ? index.search(q, {}, 4) : []).map(({ doc }) => ({
-          id: `q-${doc.id}`,
+        ...(q.length >= 2 ? results : []).map((item) => ({
+          id: `q-${item.slug}`,
           kind: 'result' as const,
-          label: doc.en.slice(0, 240),
-          detail: [doc.scholar, formatRef(doc.ref)].filter(Boolean).join(', '),
-          href: `/quotes/${doc.slug}`,
+          label: item.text,
+          detail: item.detail,
+          href: `/quotes/${item.slug}`,
         })),
         ...(q.length >= 2 ? suggestions : []).map((item, index) => ({ id: `s${index}`, kind: item.kind, label: item.label, href: item.href })),
       ]
@@ -102,6 +85,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
     if (option.kind === 'search' || option.kind === 'recent') rememberSearch(option.label)
     setQuery('')
     setSuggestions([])
+    setResults([])
     onOpenChange(false)
     router.push(option.href)
   }
@@ -111,7 +95,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
       open={open}
       onOpenChange={(next) => {
         if (next) setActive(0)
-        else { setQuery(''); setSuggestions([]) }
+        else { setQuery(''); setSuggestions([]); setResults([]) }
         onOpenChange(next)
       }}
     >

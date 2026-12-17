@@ -17,11 +17,23 @@ import type { SearchHit } from '@/lib/search-engine'
 
 export const dynamic = 'force-dynamic'
 
-export const metadata: Metadata = {
-  title: 'Sayings',
-  description: 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, book, translator or tag.',
-  alternates: { canonical: '/quotes' },
-  ...shareMetadata('Sayings', 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, book, translator or tag.', '/quotes'),
+const LIST_DESCRIPTION = 'Search sayings of the Salaf in Arabic and English by words, scholar, topic, book, translator or tag.'
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const raw = await searchParams
+  const one = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value)?.trim() ?? ''
+  const q = one(raw.q).slice(0, 80)
+  const page = Number(one(raw.page)) > 1 ? Number(one(raw.page)) : 1
+  const filtered = ['scholar', 'category', 'source', 'translator', 'tag'].some((key) => one(raw[key]))
+  const title = q ? `Search: ${q}` : page > 1 ? `Sayings, page ${page}` : 'Sayings'
+  return {
+    title,
+    description: LIST_DESCRIPTION,
+    alternates: { canonical: '/quotes' },
+    // Search and filter results are for readers, not search engines (they would be endless near-duplicates).
+    ...(q || filtered || page > 1 ? { robots: { index: false, follow: true } } : {}),
+    ...shareMetadata(title, LIST_DESCRIPTION, '/quotes'),
+  }
 }
 
 type RawSearchParams = Promise<Record<string, string | string[] | undefined>>

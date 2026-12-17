@@ -22,13 +22,16 @@ export async function requireAdmin(): Promise<AdminIdentity> {
   const supabase = createAdminClient()
   const { data, error } = await supabase
     .from('admins')
-    .select('id,email,role,password_hash')
+    .select('*')
     .eq('id', session.user.id)
     .eq('role', 'admin')
     .maybeSingle()
 
   if (error || !data?.password_hash || !session.user.credentialVersion ||
       createHash('sha256').update(data.password_hash).digest('hex') !== session.user.credentialVersion) throw new AuthorizationError()
+  // Sessions from before the last sign-out are no longer valid (column from migration 009; absent = no limit).
+  const validAfter = (data as { sessions_valid_after?: string | null }).sessions_valid_after
+  if (validAfter && (!session.user.loginAt || session.user.loginAt * 1000 < new Date(validAfter).getTime())) throw new AuthorizationError()
   return { id: data.id, email: data.email }
 }
 

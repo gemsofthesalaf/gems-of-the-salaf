@@ -12,9 +12,11 @@ import './globals.css'
 // UI sans, English reading serif, Arabic Naskh: three roles, three clearly different faces.
 const uiFont = IBM_Plex_Sans({ variable: '--font-ui', weight: ['400', '500', '600'], subsets: ['latin'], display: 'swap' })
 const textFont = Source_Serif_4({ variable: '--font-text', subsets: ['latin'], display: 'swap' })
-const arabicFont = Noto_Naskh_Arabic({ variable: '--font-naskh', weight: ['400', '500', '600', '700'], subsets: ['arabic'], display: 'swap' })
+// Two Arabic weights cover every use (bolder requests use 600); each weight is a large download.
+const arabicFont = Noto_Naskh_Arabic({ variable: '--font-naskh', weight: ['400', '600'], subsets: ['arabic'], display: 'swap' })
 // Display faces, used only at large sizes: calligraphic Ruq'ah for the Arabic name, Fraunces for English headlines.
-const ruqaaFont = Aref_Ruqaa({ variable: '--font-ruqaa', weight: ['400', '700'], subsets: ['arabic'], display: 'swap' })
+// Ruq'ah is used for the home title (the first thing most visitors see) and monograms: one weight only.
+const ruqaaFont = Aref_Ruqaa({ variable: '--font-ruqaa', weight: ['700'], subsets: ['arabic'], display: 'swap' })
 const displayFont = Fraunces({ variable: '--font-display', subsets: ['latin'], axes: ['opsz', 'SOFT'], display: 'swap' })
 
 export const metadata: Metadata = {
@@ -44,7 +46,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { colorScheme: 'light', themeColor: '#ffffff' }
 
 // Applied before paint so a saved theme or Arabic text size never flashes.
-const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark')d.dataset.theme='dark';if(localStorage.getItem('gems:hide-english')==='true')d.dataset.hideEnglish='true';if(localStorage.getItem('gems:text')==='large')d.dataset.text='large';var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
+const preferencesScript = `try{var d=document.documentElement,t=localStorage.getItem('gems:theme');if(t==='dark'){d.dataset.theme='dark';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#0e1424');var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute('content','dark')}if(localStorage.getItem('gems:hide-english')==='true')d.dataset.hideEnglish='true';if(localStorage.getItem('gems:text')==='large')d.dataset.text='large';var s=parseFloat(localStorage.getItem('gems:arabic-scale')||'');if(s>=0.8&&s<=1.6)d.style.setProperty('--arabic-scale',String(s))}catch(e){}`
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const websiteSchema = {

@@ -6,8 +6,14 @@ import { SearchIndex, type SearchDoc } from '@/lib/search-engine'
 // One index per process, rebuilt only when the cached document list changes.
 let memo: { key: string; index: SearchIndex } | null = null
 
+// A fingerprint of every document's content, so an edited saying (same count, same ids) still rebuilds the index.
 function keyFor(docs: SearchDoc[]) {
-  return `${docs.length}:${docs[0]?.id ?? ''}:${docs[0]?.publishedAt ?? ''}:${docs.at(-1)?.id ?? ''}`
+  let hash = 2166136261
+  for (const doc of docs) {
+    const text = JSON.stringify(doc)
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619)
+  }
+  return `${docs.length}:${(hash >>> 0).toString(36)}`
 }
 
 export async function getSearchIndex(): Promise<SearchIndex | null> {

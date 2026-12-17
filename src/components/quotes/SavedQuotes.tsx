@@ -6,10 +6,13 @@ import { Citation } from '@/components/quotes/QuoteCard'
 import { toast } from '@/components/common/Toast'
 import { writeClipboard } from '@/lib/clipboard'
 import { quoteClipboardText } from '@/lib/quote-text'
-import { removeSaved, useSavedQuotes } from '@/lib/saved'
+import { removeSaved, useSavedQuotesOnDevice } from '@/lib/saved'
 
 export function SavedQuotes() {
-  const saved = useSavedQuotes()
+  const saved = useSavedQuotesOnDevice()
+
+  // Saved sayings live on this device, so the server cannot know them: show a quiet placeholder until read.
+  if (saved === null) return <div className="saved-loading" aria-busy="true" aria-label="Loading saved sayings" />
 
   if (!saved.length) {
     return (

@@ -9,7 +9,7 @@ import { QuoteActions } from '@/components/quotes/QuoteActions'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { KeyboardPager } from '@/components/quotes/KeyboardPager'
 import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes, resolveOldQuoteSlug } from '@/data/cached'
-import { absoluteUrl, shareMetadata, truncateDescription } from '@/lib/site'
+import { absoluteUrl, openingWords, shareMetadata, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
 import { formatRef } from '@/lib/quote-text'
 
@@ -29,7 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!result.ok || !result.data) return { title: 'Saying not found', robots: { index: false, follow: false } }
 
   const quote = result.data
-  const title = `A saying of ${quote.scholar.english_name}`
+  // Unique per saying: its opening words, then who said it (a scholar can have hundreds of sayings).
+  const title = `${openingWords(quote.englishText, 60)} | ${quote.scholar.english_name}`
   const description = truncateDescription(quote.englishText)
   const path = `/quotes/${quote.slug}`
   // The per-quote opengraph-image file supplies the social image.

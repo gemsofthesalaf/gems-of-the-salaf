@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getQuoteFilterOptions } from '@/data/cached'
+import { getSearchIndex } from '@/data/search'
 import { formatRef, parseRef } from '@/lib/quote-text'
 
 export const dynamic = 'force-dynamic'
 
 export type Suggestion = { kind: 'Saying' | 'Scholar' | 'Topic' | 'Book' | 'Tag'; label: string; href: string }
+/** Top matching sayings, ranked by the same engine as the Sayings page. */
+export type SayingResult = { slug: string; text: string; detail: string }
 
 const LIMIT = 8
 
@@ -12,10 +15,16 @@ const LIMIT = 8
 export async function GET(request: Request) {
   const q = (new URL(request.url).searchParams.get('q') ?? '').replace(/\s+/g, ' ').trim().slice(0, 80)
   const suggestions: Suggestion[] = []
+  const results: SayingResult[] = []
   const refNo = parseRef(q)
   if (refNo) suggestions.push({ kind: 'Saying', label: formatRef(refNo) ?? q, href: `/gs/${refNo}` })
 
   if (q.length >= 2) {
+    // Sayings are matched on the server, so phones never download the whole archive.
+    const index = await getSearchIndex()
+    for (const { doc } of index?.search(q, {}, 4) ?? []) {
+      results.push({ slug: doc.slug, text: doc.en.slice(0, 240), detail: [doc.scholar, formatRef(doc.ref)].filter(Boolean).join(', ') })
+    }
     const options = await getQuoteFilterOptions()
     if (options.ok) {
       const needle = q.toLocaleLowerCase()
@@ -43,5 +52,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ q, suggestions }, { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300' } })
+  return NextResponse.json({ q, suggestions, results }, { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=300' } })
 }

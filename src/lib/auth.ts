@@ -87,6 +87,7 @@ export const authOptions: NextAuthOptions = {
       session.user.id = token.id ?? ''
       session.user.role = token.role === 'admin' ? 'admin' : null
       session.user.credentialVersion = token.credentialVersion
+      session.user.loginAt = token.loginAt
       return session
     },
     async redirect({ url, baseUrl }) {
@@ -98,6 +99,13 @@ export const authOptions: NextAuthOptions = {
         // Ignore malformed redirect targets.
       }
       return `${baseUrl}/admin`
+    },
+  },
+  events: {
+    // Signing out revokes every session issued until now (migration 009), not just this browser's cookie.
+    async signOut({ token }) {
+      if (!token?.id) return
+      await createAdminClient().from('admins').update({ sessions_valid_after: new Date().toISOString() } as never).eq('id', token.id).then(() => undefined, () => undefined)
     },
   },
   pages: {

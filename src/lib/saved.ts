@@ -41,6 +41,11 @@ export function useSavedQuotes(): SavedQuote[] {
   return useSyncExternalStore(subscribe, read, () => EMPTY)
 }
 
+/** Like useSavedQuotes, but null until the device's list has been read, so pages never flash "nothing saved". */
+export function useSavedQuotesOnDevice(): SavedQuote[] | null {
+  return useSyncExternalStore(subscribe, read, () => null)
+}
+
 export function useIsSaved(slug: string): boolean {
   return useSavedQuotes().some((item) => item.slug === slug)
 }

@@ -28,7 +28,7 @@ export async function EntityQuoteCollection({
     <section className="entity-quotes" aria-labelledby="entity-quotes-heading">
       <div className="results-heading-row">
         <div><span>{result.data.total.toLocaleString()} {result.data.total === 1 ? 'saying' : 'sayings'}</span><h2 id="entity-quotes-heading">{heading}</h2></div>
-        {result.data.total > 0 ? <p>Page {page} of {result.data.totalPages}</p> : null}
+        {result.data.totalPages > 1 ? <p>Page {page} of {result.data.totalPages}</p> : null}
       </div>
       {result.data.items.length ? (
         <div className="quote-list">{result.data.items.map((quote) => <QuoteCard key={quote.id} quote={quote} />)}</div>

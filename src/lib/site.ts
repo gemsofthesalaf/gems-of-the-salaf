@@ -49,3 +49,11 @@ export function shareMetadata(title: string, description: string, url: string, {
     twitter: { card: 'summary_large_image' as const, title, description, ...(ownImage ? {} : { images: [DEFAULT_SHARE_IMAGE.url] }) },
   }
 }
+
+/** The first words of a text, cut at a word boundary, for unique page titles. */
+export function openingWords(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, ' ').trim().replace(/^["“'‘]+/, '')
+  if (clean.length <= max) return clean.replace(/[.,;:]+$/, '')
+  const cut = clean.slice(0, max)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max * 0.6)).replace(/[.,;:]+$/, '')}…`
+}

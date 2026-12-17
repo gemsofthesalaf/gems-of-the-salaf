@@ -44,6 +44,9 @@ export function DisplaySettings() {
     const root = document.documentElement
     if (next === 'dark') root.dataset.theme = 'dark'
     else delete root.dataset.theme
+    // The phone's browser bar follows the page colour.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0e1424' : '#ffffff')
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', next)
     save('gems:theme', next)
   }
 
