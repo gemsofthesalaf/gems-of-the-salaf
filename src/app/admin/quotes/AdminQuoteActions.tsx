@@ -13,6 +13,8 @@ export function AdminQuoteActions({ quote }: { quote: AdminQuoteListItem }) {
 
 function QuoteActions({ quote }: { quote: AdminQuoteListItem }) {
   const [open, setOpen] = useState(false)
+  // Fixed position from the button, so the table's scroll box never clips the menu; flips up near the bottom.
+  const [place, setPlace] = useState<React.CSSProperties>({})
   const [message, setMessage] = useState<ActionResult | null>(null)
   const [pending, startTransition] = useTransition()
   const inFlight = useRef(false)
@@ -26,9 +28,25 @@ function QuoteActions({ quote }: { quote: AdminQuoteListItem }) {
     function dismiss(event: PointerEvent) {
       if (event.target instanceof Node && !container.current?.contains(event.target)) setOpen(false)
     }
+    // The menu is pinned to the screen, so close it once the row really scrolls away (small settling scrolls are ignored).
+    const startTop = trigger.current?.getBoundingClientRect().top ?? 0
+    const close = () => { if (Math.abs((trigger.current?.getBoundingClientRect().top ?? 0) - startTop) > 24) setOpen(false) }
     document.addEventListener('pointerdown', dismiss)
-    return () => document.removeEventListener('pointerdown', dismiss)
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('resize', close)
+    return () => { document.removeEventListener('pointerdown', dismiss); window.removeEventListener('scroll', close, true); window.removeEventListener('resize', close) }
   }, [open])
+
+  function toggle() {
+    const rect = trigger.current?.getBoundingClientRect()
+    if (rect) {
+      const right = Math.max(8, window.innerWidth - rect.right)
+      setPlace(window.innerHeight - rect.bottom < 280 && rect.top > 280
+        ? { position: 'fixed', right, bottom: window.innerHeight - rect.top + 6, top: 'auto' }
+        : { position: 'fixed', right, top: rect.bottom + 6 })
+    }
+    setOpen((current) => !current)
+  }
 
   function mutate(action: () => Promise<ActionResult>) {
     if (inFlight.current) return
@@ -60,8 +78,8 @@ function QuoteActions({ quote }: { quote: AdminQuoteListItem }) {
   }} onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
   }}>
-    <button ref={trigger} className="icon-button" type="button" aria-expanded={open} aria-controls={panelId} aria-label="Quote actions" onClick={() => setOpen((current) => !current)}>•••</button>
-    {open && <div id={panelId} className="action-menu">
+    <button ref={trigger} className="icon-button" type="button" aria-expanded={open} aria-controls={panelId} aria-label="Quote actions" onClick={toggle}>•••</button>
+    {open && <div id={panelId} className="action-menu" style={place}>
       <Link href={`/admin/quotes/${quote.id}/edit`}><Pencil aria-hidden="true" />Edit</Link>
       {quote.status === 'published' && <Link href={`/quotes/${quote.slug}`} target="_blank"><Eye aria-hidden="true" />Public preview</Link>}
       <button type="button" disabled={pending} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, status: quote.status === 'published' ? 'draft' : 'published' }))}><Eye aria-hidden="true" />{quote.status === 'published' ? 'Unpublish' : 'Publish'}</button>

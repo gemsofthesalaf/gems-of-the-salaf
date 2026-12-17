@@ -500,7 +500,7 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
   .admin-page-heading { align-items:flex-start; flex-direction:column; }
   .admin-header { position:relative; }.admin-header-actions .text-link { display:none; }.admin-nav { padding-bottom:.2rem; }.admin-page-heading>.button,.admin-page-heading .button-row { width:100%; }.admin-page-heading .button-row .button { flex:1; }
   .admin-filter-bar { flex-direction:column; align-items:stretch; }.admin-filter-bar .field-control { width:100%; }
-  .admin-table th:nth-child(4),.admin-table td:nth-child(4) { display:none; }.editor-sidebar { position:static; }.choice-grid { grid-template-columns:1fr; }.tag-merge { grid-template-columns:1fr; align-items:stretch; }.activity-list li { flex-direction:column; gap:.15rem; }
+  .editor-sidebar { position:static; }.choice-grid { grid-template-columns:1fr; }.tag-merge { grid-template-columns:1fr; align-items:stretch; }.activity-list li { flex-direction:column; gap:.15rem; }
 }
 @media (max-width:380px) {
   body { font-size:15px; }
@@ -983,3 +983,17 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .search-field input { width:100%; min-height:44px; padding:.55rem .8rem .55rem 2.6rem; border:1px solid var(--rule-strong); border-radius:6px; background:var(--paper); }
 /* Shown whenever the page is a saved copy (offline, or the server could not be reached). */
 .saved-copy-banner { position:fixed; left:50%; transform:translateX(-50%); top:calc(64px + env(safe-area-inset-top)); z-index:80; max-width:min(560px, calc(100vw - 24px)); padding:.55rem .9rem; border-radius:8px; background:var(--ink); color:var(--paper); font:500 14px/1.4 var(--font-ui), system-ui, sans-serif; box-shadow:0 6px 24px rgb(0 0 0 / .18); text-align:center; }
+
+/* Admin tables on phones: each row becomes a card (title first, details and actions below), so nothing is
+   hidden or off-screen. The old rule hid column 4, which on topic/scholar tables was the Actions column. */
+@media (max-width:760px) {
+  .admin-table-wrap { overflow:visible; }
+  .admin-table, .admin-table tbody { display:block; }
+  .admin-table thead { display:none; }
+  .admin-table tr { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .9rem; padding:.85rem 1rem; border-top:1px solid var(--border); }
+  .admin-table td { display:block; padding:0; border:0; min-width:0; color:var(--muted-foreground); font-size:.8rem; }
+  .admin-table td:first-child { flex:1 1 100%; min-width:0; max-width:none; color:inherit; font-size:.9rem; overflow-wrap:anywhere; }
+  .admin-table td:last-child { margin-left:auto; }
+  .admin-filter-bar { flex-wrap:wrap; }
+  .admin-filter-bar > * { min-width:0; }
+}

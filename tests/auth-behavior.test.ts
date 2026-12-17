@@ -11,7 +11,7 @@ import { authOptions } from '@/lib/auth'
 import { requireAdmin } from '@/lib/authz'
 
 const authorize = (authOptions.providers[0] as unknown as {
-  options: { authorize: (credentials: { email: string; password: string }) => Promise<unknown> }
+  options: { authorize: (credentials: { email: string; password: string }, req?: { headers: Record<string, string> }) => Promise<unknown> }
 }).options.authorize
 const callbacks = authOptions.callbacks!
 const hash = await bcrypt.hash('isolated-test-password', 4)
@@ -27,7 +27,25 @@ describe('credential verification and fresh authorization', () => {
   it('accepts a valid password and queries an exact normalized email', async () => {
     expect(await authorize({ email: ' TEST@example.com ', password: 'isolated-test-password' })).toMatchObject({ id: 'admin-1' })
     expect(mocks.eq).toHaveBeenCalledWith('email', 'test@example.com')
+    const key = expect.stringMatching(/^[a-f0-9]{64}$/)
+    expect(mocks.rpc).toHaveBeenCalledWith('consume_login_attempt_v2', { p_email_key: key, p_ip_key: key })
+    // A successful login clears the counters, so it never counts toward a lockout.
+    expect(mocks.rpc).toHaveBeenCalledWith('clear_login_attempts', { p_email_key: key, p_ip_key: key })
+  })
+  it('falls back to the older per-email limit on a database without migration 007', async () => {
+    mocks.rpc.mockImplementation(async (name: string) => name === 'consume_login_attempt_v2'
+      ? { data: null, error: { code: 'PGRST202', message: 'function not found' } }
+      : { data: true, error: null })
+    expect(await authorize({ email: 'test@example.com', password: 'isolated-test-password' })).toMatchObject({ id: 'admin-1' })
     expect(mocks.rpc).toHaveBeenCalledWith('consume_login_attempt', { p_key: expect.stringMatching(/^[a-f0-9]{64}$/) })
+  })
+  it('keys the limit on the client address as well as the email', async () => {
+    await authorize({ email: 'test@example.com', password: 'x' }, { headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } })
+    const first = mocks.rpc.mock.calls.find(([name]) => name === 'consume_login_attempt_v2')?.[1] as { p_ip_key: string }
+    mocks.rpc.mockClear()
+    await authorize({ email: 'test@example.com', password: 'x' }, { headers: { 'x-forwarded-for': '198.51.100.9' } })
+    const second = mocks.rpc.mock.calls.find(([name]) => name === 'consume_login_attempt_v2')?.[1] as { p_ip_key: string }
+    expect(first.p_ip_key).not.toBe(second.p_ip_key)
   })
   it('rejects incorrect passwords, missing users, and exhausted login budgets', async () => {
     expect(await authorize({ email: 'test@example.com', password: 'incorrect' })).toBeNull()
