@@ -30,7 +30,7 @@ export function HomeSearch({ examples }: { examples: string[] }) {
       {examples.length ? (
         <p className="v4-examples">
           <span>Try</span>
-          {examples.map((example) => <Link key={example} href={`/quotes?q=${encodeURIComponent(example)}`}>{example}</Link>)}
+          {examples.map((example) => <Link key={example} href={`/quotes?q=${encodeURIComponent(example)}`} data-tip={`Search for “${example}”`}>{example}</Link>)}
         </p>
       ) : null}
     </div>

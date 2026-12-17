@@ -68,8 +68,8 @@ export function ArchiveFilters({ options, values, activeCount, counts }: { optio
           <Search aria-hidden="true" />
           <input id="archive-search" name="q" type="search" maxLength={200} key={values.q} defaultValue={values.q} placeholder="Search sayings…" />
         </div>
-        <button type="submit" className="btn btn-primary">Search</button>
-        <button type="button" className="btn filter-toggle" aria-expanded={open} aria-controls="filter-grid" onClick={() => setOpen((value) => !value)}>
+        <button type="submit" className="btn btn-primary" data-tip="Search with these words and filters">Search</button>
+        <button type="button" className="btn filter-toggle" data-tip="Narrow by scholar, topic, book, translator or tag" aria-expanded={open} aria-controls="filter-grid" onClick={() => setOpen((value) => !value)}>
           <SlidersHorizontal aria-hidden="true" /><span className="filter-toggle-label">Filters{activeCount ? ` (${activeCount})` : ''}</span>
         </button>
       </div>

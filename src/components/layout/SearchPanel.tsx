@@ -140,7 +140,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
                 if (event.key === 'ArrowUp') { event.preventDefault(); setActive((index) => Math.max(0, index - 1)) }
               }}
             />
-            {query ? <button type="button" className="btn btn-icon" aria-label="Clear search" onClick={() => { setQuery(''); setActive(0); inputRef.current?.focus() }}><X aria-hidden="true" /></button> : null}
+            {query ? <button type="button" className="btn btn-icon" aria-label="Clear search" data-tip="Clear the search box" onClick={() => { setQuery(''); setActive(0); inputRef.current?.focus() }}><X aria-hidden="true" /></button> : null}
           </form>
 
           {options.length ? (
@@ -168,7 +168,7 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
                 ))}
               </ul>
               {!q ? (
-                <button type="button" className="search-clear-recent" onClick={() => { try { window.localStorage.removeItem(RECENT_KEY) } catch { /* ignore */ } setRecentVersion((value) => value + 1) }}>
+                <button type="button" className="search-clear-recent" data-tip="Forget your recent searches on this device" onClick={() => { try { window.localStorage.removeItem(RECENT_KEY) } catch { /* ignore */ } setRecentVersion((value) => value + 1) }}>
                   Clear recent searches
                 </button>
               ) : null}
@@ -176,9 +176,9 @@ export function SearchPanel({ open, onOpenChange, initialQuery = '', returnFocus
           ) : null}
 
           <div className="search-dialog-hints">
-            <Dialog.Close asChild><Link href="/random" prefetch={false}><Shuffle aria-hidden="true" /> Random saying</Link></Dialog.Close>
-            <Dialog.Close asChild><Link href="/categories">Browse topics</Link></Dialog.Close>
-            <Dialog.Close asChild><Link href="/scholars">Browse scholars</Link></Dialog.Close>
+            <Dialog.Close asChild><Link href="/random" prefetch={false} data-tip="Open a saying picked at random"><Shuffle aria-hidden="true" /> Random saying</Link></Dialog.Close>
+            <Dialog.Close asChild><Link href="/categories" data-tip="Sayings grouped by subject">Browse topics</Link></Dialog.Close>
+            <Dialog.Close asChild><Link href="/scholars" data-tip="The Salaf, with their sayings">Browse scholars</Link></Dialog.Close>
             <span className="search-shortcut-hint">Press <kbd>/</kbd> anywhere to search</span>
           </div>
         </Dialog.Content>

@@ -66,7 +66,7 @@ export function DisplaySettings() {
 
   return (
     <div className="settings-anchor" ref={ref}>
-      <button type="button" className="icon-circle" aria-label="Reading settings" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
+      <button type="button" className="icon-circle" aria-label="Reading settings" data-tip="Reading settings: theme, language and text size" aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((value) => !value)}>
         <ALargeSmall aria-hidden="true" />
       </button>
       {open ? (
@@ -74,30 +74,30 @@ export function DisplaySettings() {
           <fieldset>
             <legend>Theme</legend>
             <div className="segmented">
-              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>Light</button>
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>Dark</button>
+              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')} data-tip="White background">Light</button>
+              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')} data-tip="Dark background, easier at night">Dark</button>
             </div>
           </fieldset>
           <fieldset>
             <legend>Show</legend>
             <div className="segmented">
-              <button type="button" aria-pressed={language === 'both'} onClick={() => setLanguage('both')}>Arabic + English</button>
-              <button type="button" aria-pressed={language === 'ar'} onClick={() => setLanguage('ar')}>Arabic only</button>
+              <button type="button" aria-pressed={language === 'both'} onClick={() => setLanguage('both')} data-tip="Show the Arabic with its English translation">Arabic + English</button>
+              <button type="button" aria-pressed={language === 'ar'} onClick={() => setLanguage('ar')} data-tip="Hide the English and read the Arabic alone">Arabic only</button>
             </div>
           </fieldset>
           <fieldset>
             <legend>Text size</legend>
             <div className="segmented">
-              <button type="button" aria-pressed={textSize === 'normal'} onClick={() => setTextSize('normal')}>Normal</button>
-              <button type="button" aria-pressed={textSize === 'large'} onClick={() => setTextSize('large')}>Larger</button>
+              <button type="button" aria-pressed={textSize === 'normal'} onClick={() => setTextSize('normal')} data-tip="Standard text size">Normal</button>
+              <button type="button" aria-pressed={textSize === 'large'} onClick={() => setTextSize('large')} data-tip="Make all text bigger">Larger</button>
             </div>
           </fieldset>
           <fieldset>
             <legend>Arabic size</legend>
             <div className="segmented size-control">
-              <button type="button" onClick={() => setArabicScale(-1)} aria-label="Smaller Arabic text">A−</button>
+              <button type="button" onClick={() => setArabicScale(-1)} aria-label="Smaller Arabic text" data-tip="Make the Arabic smaller">A−</button>
               <output aria-live="polite">{Math.round(Number(scale) * 100)}%</output>
-              <button type="button" onClick={() => setArabicScale(1)} aria-label="Larger Arabic text">A+</button>
+              <button type="button" onClick={() => setArabicScale(1)} aria-label="Larger Arabic text" data-tip="Make the Arabic bigger">A+</button>
             </div>
           </fieldset>
         </div>

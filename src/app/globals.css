@@ -1014,3 +1014,35 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 /* Readable on white (was 2.9:1) and in dark mode. */
 .v4-topic-ar { color:var(--slate); }
 :root[data-theme="dark"] .brand-english { color:#a3acbd; }
+/* The phone on the home page opens the saying it shows. */
+a.v4-phone { display:block; text-decoration:none; color:inherit; transition:transform .25s ease, box-shadow .25s ease; }
+a.v4-phone:hover { transform:translateY(-4px); }
+a.v4-phone:focus-visible { outline:3px solid var(--navy); outline-offset:6px; }
+@media (prefers-reduced-motion:reduce) { a.v4-phone:hover { transform:none; } }
+/* Touch screens of every size (tablets too, not just narrow phones): links get a comfortable tap height. */
+@media (pointer:coarse) {
+  .breadcrumbs a { display:inline-flex; align-items:center; min-height:44px; padding-inline:.2rem; }
+  .kp-list dd a, .kp-more { display:inline-flex; align-items:center; min-height:44px; }
+  .text-link, .admin-brand { display:inline-flex; align-items:center; min-height:44px; }
+}
+/* Phone turned sideways: the banner fits, so the search box is visible without scrolling. */
+@media (max-height:500px) and (orientation:landscape) {
+  .v4-hero { padding:20px 0 64px; }
+  .v4-title-ar { font-size:56px; line-height:1.2; }
+  .v4-title-en { font-size:34px; }
+  .v4-lede { margin:10px auto 16px; font-size:15px; }
+}
+/* Sayings lists on wide screens: keep lines to a readable length. */
+.quote-row-text { max-width:46rem; }
+/* Hover hints (data-tip) */
+.tooltip { position:fixed; left:0; top:0; z-index:200; max-width:260px; padding:6px 10px; border-radius:6px; background:#141b2d; color:#f4f6fa; font-family:var(--font-ui),system-ui,sans-serif; font-size:13px; font-weight:500; line-height:1.4; box-shadow:0 4px 14px rgba(20,27,45,.18); pointer-events:none; animation:tooltip-in .12s ease-out; }
+.tooltip[hidden] { display:none; }
+:root[data-theme="dark"] .tooltip { background:#e9edf5; color:#141b2d; }
+@keyframes tooltip-in { from { opacity:0; } to { opacity:1; } }
+@media (prefers-reduced-motion:reduce) { .tooltip { animation:none; } }
+/* Phones: citation links (scholar, book) stay at least ~40px tall to tap, and the lines are spaced
+   to match, so when a long book title wraps the two links' tap areas do not overlap. */
+@media (max-width:760px) {
+  .citation, .quote-byline { line-height:2.7; }
+  .citation a, .quote-byline a { padding-block:.7rem; }
+}

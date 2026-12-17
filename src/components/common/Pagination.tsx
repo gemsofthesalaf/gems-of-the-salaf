@@ -45,6 +45,7 @@ export function Pagination({
         href={pageHref(pathname, params, safePage - 1)}
         aria-disabled={safePage === 1}
         tabIndex={safePage === 1 ? -1 : undefined}
+        data-tip={safePage === 1 ? undefined : `Page ${safePage - 1} of ${totalPages}`}
         className={cn('pagination-link pagination-direction', safePage === 1 && 'is-disabled')}
       >
         <ChevronLeft aria-hidden="true" />
@@ -60,6 +61,7 @@ export function Pagination({
             className={cn('pagination-link', item === safePage && 'is-current')}
             aria-current={item === safePage ? 'page' : undefined}
             aria-label={`Page ${item}`}
+            data-tip={item === safePage ? 'You are on this page' : `Go to page ${item} of ${totalPages}`}
           >
             {item}
           </Link>
@@ -69,6 +71,7 @@ export function Pagination({
         href={pageHref(pathname, params, safePage + 1)}
         aria-disabled={safePage === totalPages}
         tabIndex={safePage === totalPages ? -1 : undefined}
+        data-tip={safePage === totalPages ? undefined : `Page ${safePage + 1} of ${totalPages}`}
         className={cn('pagination-link pagination-direction', safePage === totalPages && 'is-disabled')}
       >
         <span>Next</span>

@@ -115,7 +115,7 @@ export default async function QuoteDetailPage({ params }: Props) {
           {next || previous ? (
             <nav className="up-next" aria-label="More sayings">
               {next ? (
-                <Link href={`/quotes/${next.slug}`} className="up-next-card" rel="next">
+                <Link href={`/quotes/${next.slug}`} className="up-next-card" rel="next" data-tip="The next saying">
                   <span className="up-next-label">Up next <ArrowRight aria-hidden="true" /></span>
                   {arabicSnippet(next.slug) ? <span className="up-next-ar" lang="ar" dir="rtl">{arabicSnippet(next.slug)}</span> : null}
                   <span className="up-next-text">{snippet(next.slug)}</span>
@@ -123,8 +123,8 @@ export default async function QuoteDetailPage({ params }: Props) {
                 </Link>
               ) : null}
               <div className="up-next-minor">
-                {previous ? <Link href={`/quotes/${previous.slug}`} rel="prev"><ArrowLeft aria-hidden="true" /> Previous</Link> : <span />}
-                <Link href="/random" prefetch={false}><Shuffle aria-hidden="true" /> Random saying</Link>
+                {previous ? <Link href={`/quotes/${previous.slug}`} rel="prev" data-tip="The saying before this one"><ArrowLeft aria-hidden="true" /> Previous</Link> : <span />}
+                <Link href="/random" prefetch={false} data-tip="Open a saying picked at random"><Shuffle aria-hidden="true" /> Random saying</Link>
               </div>
             </nav>
           ) : null}
@@ -171,7 +171,7 @@ export default async function QuoteDetailPage({ params }: Props) {
               <div><dt><Hash aria-hidden="true" /> Citation no.</dt><dd><span className="kp-strong">{ref}</span><span>{absoluteUrl(`/gs/${quote.refNo}`).replace(/^https?:\/\//, '')}</span></dd></div>
             ) : null}
             {externalReference ? (
-              <div><dt><ExternalLink aria-hidden="true" /> Reference</dt><dd><a href={externalReference} target="_blank" rel="noreferrer">Open reference</a></dd></div>
+              <div><dt><ExternalLink aria-hidden="true" /> Reference</dt><dd><a href={externalReference} target="_blank" rel="noreferrer" data-tip="Opens the original reference in a new tab">Open reference</a></dd></div>
             ) : null}
           </dl>
         </aside>

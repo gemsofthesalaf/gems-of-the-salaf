@@ -26,8 +26,8 @@ export default function AboutPage() {
         <li><CheckCircle2 aria-hidden="true" /><h2>Nothing guessed</h2><p>Missing details are left blank rather than filled in. If a source is not recorded, none is shown.</p></li>
       </ul>
       <div className="button-row">
-        <Link href="/quotes" className="btn btn-primary">Browse sayings <ArrowRight aria-hidden="true" /></Link>
-        <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn"><Send aria-hidden="true" /> Telegram channel</a>
+        <Link href="/quotes" className="btn btn-primary" data-tip="Browse and search every saying">Browse sayings <ArrowRight aria-hidden="true" /></Link>
+        <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn" data-tip="A new saying each morning on Telegram"><Send aria-hidden="true" /> Telegram channel</a>
       </div>
     </div>
   )

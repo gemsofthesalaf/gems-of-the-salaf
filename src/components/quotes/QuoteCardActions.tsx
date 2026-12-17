@@ -2,12 +2,13 @@
 
 import { useRef, useState } from 'react'
 import { usePopover } from '@/lib/use-popover'
-import { Bookmark, BookmarkCheck, Copy, MoreHorizontal, Share2 } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Copy, ImageDown, MoreHorizontal, Share2 } from 'lucide-react'
 import { toast } from '@/components/common/Toast'
 import { writeClipboard } from '@/lib/clipboard'
 import { quoteClipboardText, type ShareableQuote } from '@/lib/quote-text'
 import { toggleSaved, useIsSaved } from '@/lib/saved'
 import { opensUpward } from '@/lib/menu-position'
+import { renderQuoteImage, shareOrDownloadImage } from '@/lib/quote-image'
 
 /**
  * Copy / Save / Share for one saying.
@@ -18,6 +19,7 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
   const saved = useIsSaved(quote.slug)
   const [open, setOpen] = useState(false)
   const [up, setUp] = useState(false)
+  const [rendering, setRendering] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
   const close = usePopover(ref, open, setOpen)
@@ -48,6 +50,19 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
     }
   }
 
+  async function shareImage() {
+    setRendering(true)
+    try {
+      const blob = await renderQuoteImage(quote)
+      const outcome = await shareOrDownloadImage(blob, `gems-of-the-salaf-${quote.slug}.png`)
+      toast(outcome === 'shared' ? 'Image ready to share' : 'Image downloaded')
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === 'AbortError')) toast('The image could not be created')
+    } finally {
+      setRendering(false)
+    }
+  }
+
   function save() {
     close()
     toast(toggleSaved(quote) ? 'Saved' : 'Removed from saved')
@@ -56,25 +71,26 @@ export function QuoteCardActions({ quote, url, variant = 'menu' }: { quote: Shar
   if (variant === 'labeled') {
     return (
       <div className="labeled-actions">
-        <button type="button" className="btn btn-primary" onClick={share}><Share2 aria-hidden="true" /> Share</button>
-        <button type="button" className="btn" onClick={save} aria-pressed={saved}>
+        <button type="button" className="btn btn-primary" onClick={share} data-tip="Send this saying with its source"><Share2 aria-hidden="true" /> Share</button>
+        <button type="button" className="btn" onClick={save} aria-pressed={saved} data-tip={saved ? 'Remove from your saved sayings' : 'Keep this saying on this device'}>
           {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Saved' : 'Save'}
         </button>
-        <button type="button" className="btn" onClick={copy}><Copy aria-hidden="true" /> Copy</button>
+        <button type="button" className="btn" onClick={copy} data-tip="Copy the text, with who said it and where it is from"><Copy aria-hidden="true" /> Copy</button>
+        <button type="button" className="btn" onClick={shareImage} disabled={rendering} data-tip="Make a picture of this saying to post or send"><ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Share as image'}</button>
       </div>
     )
   }
 
   return (
     <div className="menu-anchor row-menu" ref={ref}>
-      <button type="button" className="btn btn-icon" aria-label="More actions" aria-haspopup="menu" aria-expanded={open} onClick={(event) => { setUp(opensUpward(event.currentTarget)); setOpen((value) => !value) }}>
+      <button type="button" className="btn btn-icon" aria-label="More actions" data-tip="Copy, save or share" aria-haspopup="menu" aria-expanded={open} onClick={(event) => { setUp(opensUpward(event.currentTarget)); setOpen((value) => !value) }}>
         <MoreHorizontal aria-hidden="true" />
       </button>
       {open ? (
         <div className={up ? 'menu menu-right menu-up' : 'menu menu-right'} role="menu" aria-label="Saying actions">
-          <button type="button" role="menuitem" onClick={copy}><Copy aria-hidden="true" /> Copy with source</button>
-          <button type="button" role="menuitem" onClick={save}>{saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Remove from saved' : 'Save'}</button>
-          <button type="button" role="menuitem" onClick={share}><Share2 aria-hidden="true" /> Share</button>
+          <button type="button" role="menuitem" onClick={copy} data-tip="Copy the text, with who said it and where it is from"><Copy aria-hidden="true" /> Copy with source</button>
+          <button type="button" role="menuitem" onClick={save} data-tip={saved ? 'Remove from your saved sayings' : 'Keep this saying on this device'}>{saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Remove from saved' : 'Save'}</button>
+          <button type="button" role="menuitem" onClick={share} data-tip="Send this saying with its source"><Share2 aria-hidden="true" /> Share</button>
         </div>
       ) : null}
     </div>

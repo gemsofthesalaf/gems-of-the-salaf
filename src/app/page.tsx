@@ -21,6 +21,9 @@ export default async function HomePage() {
   const topics = result.data.categories
   const sourceTitle = top ? top.source?.title ?? top.book ?? null : null
   const ref = top ? formatRef(top.refNo) : null
+  // The phone shows the saying of the day, so it changes every day even when an editor's pick is featured above.
+  const phone = (daily.ok ? daily.data : null) ?? top
+  const phoneRef = phone ? formatRef(phone.refNo) : null
   const examples = [topics[0]?.name, top?.scholar.name, ref].filter((value): value is string => Boolean(value))
 
   return (
@@ -86,24 +89,24 @@ export default async function HomePage() {
       ) : null}
 
       {/* 4. Share: show the product, not a description of it. */}
-      {top ? (
+      {phone ? (
         <section className="v4-band v4-share" aria-labelledby="share-heading">
           <div className="v4-wrap v4-share-grid">
-            <div className="v4-phone" aria-hidden="true">
-              <div className="v4-phone-screen">
+            <Link href={`/quotes/${phone.slug}`} className="v4-phone" aria-label={`Open today's saying, from ${phone.scholar.name}`} data-tip="Open today's saying">
+              <div className="v4-phone-screen" aria-hidden="true">
                 <div className="v4-card">
                   <div className="v4-card-top"><span>GEMS OF THE SALAF</span><span lang="ar" dir="rtl">جواهر السلف</span></div>
-                  {top.arabicText ? <p className="v4-card-ar" lang="ar" dir="rtl">{firstWords(top.arabicText, 18)}</p> : null}
-                  <p className="v4-card-en">{firstWords(top.englishText, 26)}</p>
-                  <p className="v4-card-by">— {top.scholar.name}</p>
-                  <p className="v4-card-site">gemsofthesalaf.com{ref ? `   ${ref}` : ''}</p>
+                  {phone.arabicText ? <p className="v4-card-ar" lang="ar" dir="rtl">{firstWords(phone.arabicText, 18)}</p> : null}
+                  <p className="v4-card-en">{firstWords(phone.englishText, 26)}</p>
+                  <p className="v4-card-by">— {phone.scholar.name}</p>
+                  <p className="v4-card-site">gemsofthesalaf.com{phoneRef ? `   ${phoneRef}` : ''}</p>
                 </div>
               </div>
-            </div>
+            </Link>
             <div>
               <h2 id="share-heading" className="v4-h2">Share it<br />beautifully.</h2>
               <p className="v4-sub">Any saying becomes a clean image for WhatsApp, Telegram or Instagram, with its source printed on it.</p>
-              <Link href={`/quotes/${top.slug}`} className="btn btn-primary v4-cta">Try it with today’s saying</Link>
+              <Link href={`/quotes/${phone.slug}`} className="btn btn-primary v4-cta" data-tip="Open today's saying and tap Share as image">Try it with today’s saying</Link>
             </div>
           </div>
         </section>
@@ -115,7 +118,7 @@ export default async function HomePage() {
           <div className="v4-wrap">
             <div className="v4-section-head">
               <h2 id="topics-heading" className="v4-h2">Read by topic.</h2>
-              <Link href="/categories" className="text-link">All topics</Link>
+              <Link href="/categories" className="text-link" data-tip="Every topic in the archive">All topics</Link>
             </div>
             <ul className="v4-topics">
               {topics.slice(0, 8).map((topic) => (
@@ -136,7 +139,7 @@ export default async function HomePage() {
       <section className="v4-night-cta" aria-labelledby="telegram-heading">
         <div className="v4-wrap v4-night-inner">
           <h2 id="telegram-heading" className="v4-h2">A new saying<br />every morning.</h2>
-          <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn v4-btn-light"><Send aria-hidden="true" /> Follow on Telegram</a>
+          <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn v4-btn-light" data-tip="A new saying each morning on Telegram"><Send aria-hidden="true" /> Follow on Telegram</a>
         </div>
       </section>
     </div>

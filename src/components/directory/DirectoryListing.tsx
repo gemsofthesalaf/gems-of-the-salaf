@@ -59,8 +59,8 @@ export async function DirectoryListing({
           <Search aria-hidden="true" />
           <input id={`${kind}-search`} type="search" name="q" maxLength={160} defaultValue={query} placeholder={`Search ${plural[kind]}…`} />
         </div>
-        <button type="submit" className="btn btn-primary">Search</button>
-        {query ? <Link href={`/${kind}`} className="btn btn-ghost">Clear</Link> : null}
+        <button type="submit" className="btn btn-primary" data-tip="Search this list">Search</button>
+        {query ? <Link href={`/${kind}`} className="btn btn-ghost" data-tip="Show the full list again">Clear</Link> : null}
       </form>
       ) : null}
 

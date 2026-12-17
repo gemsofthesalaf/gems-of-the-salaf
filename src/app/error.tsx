@@ -8,7 +8,7 @@ export default function ErrorPage({ retry }: { error: Error & { digest?: string 
       <AlertTriangle aria-hidden="true" />
       <h1>This page did not load.</h1>
       <p>Please try again. If it keeps happening, come back in a few minutes.</p>
-      <button type="button" className="btn btn-primary" onClick={retry}><RotateCcw aria-hidden="true" /> Try again</button>
+      <button type="button" className="btn btn-primary" onClick={retry} data-tip="Load the page again"><RotateCcw aria-hidden="true" /> Try again</button>
     </div>
   )
 }

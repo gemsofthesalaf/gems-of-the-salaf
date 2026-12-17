@@ -319,6 +319,7 @@ function QuoteEditorForm({ initial, options, version: loadedVersion }: { initial
             <button
               type="button"
               className="button button-secondary button-small"
+              data-tip="Make the web address from the English text"
               onClick={() => set('slug', slugify(value.english_text).slice(0, 96))}
             >
               Generate
@@ -326,11 +327,11 @@ function QuoteEditorForm({ initial, options, version: loadedVersion }: { initial
           </div>
           <FieldError id="slug-error" message={errorFor('slug')} />
 
-          <button className="button button-primary" type="submit" disabled={pending || !hasActiveScholar}>
+          <button className="button button-primary" type="submit" disabled={pending || !hasActiveScholar} data-tip="Save your changes">
             <Save aria-hidden="true" />
             {pending ? 'Saving…' : 'Save quote'}
           </button>
-          <button className="button button-secondary" type="button" aria-expanded={preview} aria-controls="quote-preview" onClick={() => setPreview((current) => !current)}>
+          <button className="button button-secondary" type="button" data-tip="See how it will look on the site" aria-expanded={preview} aria-controls="quote-preview" onClick={() => setPreview((current) => !current)}>
             <Eye aria-hidden="true" />
             {preview ? 'Hide preview' : 'Preview'}
           </button>

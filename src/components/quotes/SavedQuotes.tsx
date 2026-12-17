@@ -20,7 +20,7 @@ export function SavedQuotes() {
         <Bookmark aria-hidden="true" />
         <h2 id="saved-empty">Nothing saved yet</h2>
         <p>Tap Save on any saying to keep it here.</p>
-        <Link href="/quotes" className="btn btn-primary">Browse sayings</Link>
+        <Link href="/quotes" className="btn btn-primary" data-tip="Find sayings to save">Browse sayings</Link>
       </section>
     )
   }
@@ -42,10 +42,10 @@ export function SavedQuotes() {
               <footer className="quote-row-foot">
                 <Citation scholarName={quote.scholarName} scholarSlug={quote.scholarSlug} sourceTitle={quote.sourceTitle} refNo={quote.refNo} />
                 <div className="quote-row-actions">
-                  <button type="button" className="btn btn-icon" aria-label="Copy quote" title="Copy quote" onClick={async () => {
+                  <button type="button" className="btn btn-icon" aria-label="Copy quote" data-tip="Copy the text, with who said it and where it is from" onClick={async () => {
                     try { await writeClipboard(quoteClipboardText(quote, new URL(href, window.location.origin).toString())); toast('Copied with source') } catch { toast('Could not copy') }
                   }}><Copy aria-hidden="true" /></button>
-                  <button type="button" className="btn btn-icon" aria-label="Remove from saved" title="Remove from saved" onClick={() => { removeSaved(quote.slug); toast('Removed from saved') }}><Trash2 aria-hidden="true" /></button>
+                  <button type="button" className="btn btn-icon" aria-label="Remove from saved" data-tip="Remove from your saved sayings" onClick={() => { removeSaved(quote.slug); toast('Removed from saved') }}><Trash2 aria-hidden="true" /></button>
                 </div>
               </footer>
             </article>

@@ -5,6 +5,7 @@ import { Footer } from '@/components/layout/Footer'
 import { MobileTabBar } from '@/components/layout/MobileTabBar'
 import { ToastHost } from '@/components/common/Toast'
 import { ServiceWorkerRegistration } from '@/components/common/ServiceWorkerRegistration'
+import { Tooltips } from '@/components/common/Tooltips'
 import { JsonLd } from '@/components/common/JsonLd'
 import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_ARABIC } from '@/lib/site'
 import './globals.css'
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <MobileTabBar />
         <ToastHost />
         <ServiceWorkerRegistration />
+        <Tooltips />
       </body>
     </html>
   )

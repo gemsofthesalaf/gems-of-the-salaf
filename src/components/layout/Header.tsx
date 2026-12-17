@@ -11,12 +11,12 @@ import { LogoMark } from '@/components/brand/LogoMark'
 import { TELEGRAM_URL } from '@/lib/site'
 
 const navigation = [
-  { href: '/quotes', label: 'Sayings' },
-  { href: '/scholars', label: 'Scholars' },
-  { href: '/categories', label: 'Topics' },
-  { href: '/sources', label: 'Books' },
-  { href: '/translators', label: 'Translators' },
-  { href: '/saved', label: 'Saved' },
+  { href: '/quotes', label: 'Sayings', tip: 'Browse and search every saying' },
+  { href: '/scholars', label: 'Scholars', tip: 'The Salaf, with their sayings' },
+  { href: '/categories', label: 'Topics', tip: 'Sayings grouped by subject' },
+  { href: '/sources', label: 'Books', tip: 'The books the sayings come from' },
+  { href: '/translators', label: 'Translators', tip: 'Who translated the sayings into English' },
+  { href: '/saved', label: 'Saved', tip: 'Sayings you saved on this device' },
 ]
 
 export const OPEN_SEARCH_EVENT = 'gems:open-search'
@@ -68,7 +68,7 @@ export function Header() {
   return (
     <header className={pathname === '/' && !scrolled ? 'site-header is-over-night' : 'site-header'}>
       <div className="site-header-inner">
-        <Link href="/" className="brand-link" aria-label="Gems of the Salaf home">
+        <Link href="/" className="brand-link" aria-label="Gems of the Salaf home" data-tip="Home page">
           <span className="brand-mark"><LogoMark /></span>
           <span className="brand-copy">
             <span className="brand-arabic" lang="ar" dir="rtl">جواهر السلف</span>
@@ -78,19 +78,19 @@ export function Header() {
 
         <nav className="desktop-nav" aria-label="Primary navigation">
           {navigation.map((item) => (
-            <Link key={item.href} href={item.href} aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}>{item.label}</Link>
+            <Link key={item.href} href={item.href} data-tip={item.tip} aria-current={isActivePath(pathname, item.href) ? 'page' : undefined}>{item.label}</Link>
           ))}
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="icon-circle header-search" onClick={() => openSearch()} aria-label="Search the archive (press /)">
+          <button type="button" className="icon-circle header-search" onClick={() => openSearch()} aria-label="Search the archive (press /)" data-tip="Search sayings, scholars and books (press /)">
             <Search aria-hidden="true" />
           </button>
           <DisplaySettings />
 
           <Dialog.Root open={menuOpen} onOpenChange={setMenuOpen}>
             <Dialog.Trigger asChild>
-              <button type="button" className="mobile-menu-trigger" aria-label="Open navigation menu"><Menu aria-hidden="true" /></button>
+              <button type="button" className="mobile-menu-trigger" aria-label="Open navigation menu" data-tip="Menu"><Menu aria-hidden="true" /></button>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="overlay" />
@@ -98,7 +98,7 @@ export function Header() {
                 <div className="mobile-nav-header">
                   <Dialog.Title asChild><h2>Menu</h2></Dialog.Title>
                   <Dialog.Close asChild>
-                    <button type="button" className="icon-circle" aria-label="Close navigation menu"><X aria-hidden="true" /></button>
+                    <button type="button" className="icon-circle" aria-label="Close navigation menu" data-tip="Close menu"><X aria-hidden="true" /></button>
                   </Dialog.Close>
                 </div>
                 <nav aria-label="Mobile navigation" className="mobile-nav-links">
@@ -111,7 +111,7 @@ export function Header() {
                   ))}
                 </nav>
                 <div className="mobile-nav-footer">
-                  <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-dark"><Send aria-hidden="true" /> Follow on Telegram</a>
+                  <a href={TELEGRAM_URL} target="_blank" rel="noreferrer" className="btn btn-dark" data-tip="A new saying each morning on Telegram"><Send aria-hidden="true" /> Follow on Telegram</a>
                 </div>
               </Dialog.Content>
             </Dialog.Portal>

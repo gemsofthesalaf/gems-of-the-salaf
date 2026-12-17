@@ -78,14 +78,14 @@ function QuoteActions({ quote }: { quote: AdminQuoteListItem }) {
   }} onBlur={(event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
   }}>
-    <button ref={trigger} className="icon-button" type="button" aria-expanded={open} aria-controls={panelId} aria-label="Quote actions" onClick={toggle}>•••</button>
+    <button ref={trigger} className="icon-button" type="button" aria-expanded={open} aria-controls={panelId} aria-label="Quote actions" data-tip="Edit, publish, feature, archive or delete" onClick={toggle}>•••</button>
     {open && <div id={panelId} className="action-menu" style={place}>
-      <Link href={`/admin/quotes/${quote.id}/edit`}><Pencil aria-hidden="true" />Edit</Link>
-      {quote.status === 'published' && <Link href={`/quotes/${quote.slug}`} target="_blank"><Eye aria-hidden="true" />Public preview</Link>}
-      <button type="button" disabled={pending} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, status: quote.status === 'published' ? 'draft' : 'published' }))}><Eye aria-hidden="true" />{quote.status === 'published' ? 'Unpublish' : 'Publish'}</button>
-      <button type="button" disabled={pending} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, featured: !quote.featured }))}><Star aria-hidden="true" />{quote.featured ? 'Unfeature' : 'Feature'}</button>
-      <button type="button" disabled={pending} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, status: 'archived' }))}><Archive aria-hidden="true" />Archive</button>
-      <button type="button" className="danger-action" disabled={pending} onClick={() => { if (window.confirm('Permanently delete this quote? This cannot be undone.')) mutate(() => deleteQuoteAction(quote.id)) }}><Trash2 aria-hidden="true" />Delete</button>
+      <Link href={`/admin/quotes/${quote.id}/edit`} data-tip="Change the text, source and details"><Pencil aria-hidden="true" />Edit</Link>
+      {quote.status === 'published' && <Link href={`/quotes/${quote.slug}`} target="_blank" data-tip="See it as readers do, in a new tab"><Eye aria-hidden="true" />Public preview</Link>}
+      <button type="button" disabled={pending} data-tip={quote.status === 'published' ? 'Hide it from the public site' : 'Show it on the public site'} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, status: quote.status === 'published' ? 'draft' : 'published' }))}><Eye aria-hidden="true" />{quote.status === 'published' ? 'Unpublish' : 'Publish'}</button>
+      <button type="button" disabled={pending} data-tip={quote.featured ? 'Stop showing it at the top of the home page' : 'Show it at the top of the home page'} onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, featured: !quote.featured }))}><Star aria-hidden="true" />{quote.featured ? 'Unfeature' : 'Feature'}</button>
+      <button type="button" disabled={pending} data-tip="Hide it and keep it out of the way; it can be restored" onClick={() => mutate(() => setQuoteStateAction({ id: quote.id, status: 'archived' }))}><Archive aria-hidden="true" />Archive</button>
+      <button type="button" className="danger-action" disabled={pending} data-tip="Delete it for good; this cannot be undone" onClick={() => { if (window.confirm('Permanently delete this quote? This cannot be undone.')) mutate(() => deleteQuoteAction(quote.id)) }}><Trash2 aria-hidden="true" />Delete</button>
     </div>}
     {pending && <span role="status">Updating quote…</span>}
     {message && <div className={`form-alert form-alert-${message.ok ? 'success' : 'error'}`} role={message.ok ? 'status' : 'alert'}>{message.message}</div>}

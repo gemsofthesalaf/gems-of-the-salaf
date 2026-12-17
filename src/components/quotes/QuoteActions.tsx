@@ -73,23 +73,23 @@ export function QuoteActions({ quote, canonicalUrl }: { quote: ShareableQuote; c
   return (
     <div className="quote-actions" aria-label="Saying actions" role="group">
       <div className="menu-anchor" ref={menuRef}>
-        <button type="button" className="btn" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { setMenuUp(opensUpward(event.currentTarget, 210)); setMenuOpen((open) => !open) }}>
+        <button type="button" className="btn" data-tip="Copy the text, with who said it and where it is from" aria-haspopup="menu" aria-expanded={menuOpen} onClick={(event) => { setMenuUp(opensUpward(event.currentTarget, 210)); setMenuOpen((open) => !open) }}>
           <Copy aria-hidden="true" /> Copy <ChevronDown aria-hidden="true" />
         </button>
         {menuOpen ? (
           <div className={menuUp ? 'menu menu-up' : 'menu'} role="menu" aria-label="Copy options">
-            {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('both')}><Languages aria-hidden="true" /> Copy Arabic &amp; English</button> : null}
-            {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('arabic')}><Copy aria-hidden="true" /> Copy Arabic</button> : null}
-            <button type="button" role="menuitem" onClick={() => copy('english')}><Copy aria-hidden="true" /> Copy English</button>
-            <button type="button" role="menuitem" onClick={() => copy('link')}><LinkIcon aria-hidden="true" /> Copy link</button>
+            {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('both')} data-tip="Both languages, with the source"><Languages aria-hidden="true" /> Copy Arabic &amp; English</button> : null}
+            {quote.arabicText ? <button type="button" role="menuitem" onClick={() => copy('arabic')} data-tip="The Arabic only, with the source"><Copy aria-hidden="true" /> Copy Arabic</button> : null}
+            <button type="button" role="menuitem" onClick={() => copy('english')} data-tip="The English only, with the source"><Copy aria-hidden="true" /> Copy English</button>
+            <button type="button" role="menuitem" onClick={() => copy('link')} data-tip="A link to this saying"><LinkIcon aria-hidden="true" /> Copy link</button>
           </div>
         ) : null}
       </div>
-      <button type="button" className="btn btn-primary" onClick={share}><Share2 aria-hidden="true" /> Share</button>
-      <button type="button" className="btn" aria-pressed={saved} onClick={() => announce(toggleSaved(quote) ? 'Saved to this device' : 'Removed from saved')}>
+      <button type="button" className="btn btn-primary" onClick={share} data-tip="Send this saying with its source"><Share2 aria-hidden="true" /> Share</button>
+      <button type="button" className="btn" aria-pressed={saved} data-tip={saved ? 'Remove from your saved sayings' : 'Keep this saying on this device'} onClick={() => announce(toggleSaved(quote) ? 'Saved to this device' : 'Removed from saved')}>
         {saved ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {saved ? 'Saved' : 'Save'}
       </button>
-      <button type="button" className="btn" onClick={saveImage} disabled={rendering}>
+      <button type="button" className="btn" onClick={saveImage} disabled={rendering} data-tip="Make a picture of this saying to post or send">
         <ImageDown aria-hidden="true" /> {rendering ? 'Creating…' : 'Share as image'}
       </button>
       <p className="sr-only" role="status" aria-live="polite">{message}</p>
