@@ -21,10 +21,12 @@ export default function AdminLoginPage() {
     try {
       const result = await signIn('credentials', { redirect: false, email: String(form.get('email') ?? ''), password: String(form.get('password') ?? '') })
       if (!result?.ok || result.error) {
-        setError('The email or password is incorrect, or this account is not authorized.')
+        setError('The email or password is incorrect, or too many attempts were made. Wait 15 minutes and try again.')
         return
       }
-      router.replace('/admin')
+      const next = new URLSearchParams(window.location.search).get('next') ?? ''
+      // Only same-site admin paths, never another site.
+      router.replace(/^\/admin(\/[\w\-/?=&%.]*)?$/.test(next) && !next.startsWith('//') ? next : '/admin')
       router.refresh()
     } catch {
       setError('Sign-in could not be completed. Check your connection and try again.')

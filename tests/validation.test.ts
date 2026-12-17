@@ -32,8 +32,9 @@ describe('editor validation', () => {
     expect(quoteEditorSchema.safeParse({ ...validQuote, external_reference: 'javascript:alert(1)' }).success).toBe(false)
   })
 
-  it('requires the Arabic original', () => {
-    expect(quoteEditorSchema.safeParse({ ...validQuote, arabic_text: '   ' }).success).toBe(false)
+  it('requires the Arabic original to publish, but not to save a draft', () => {
+    expect(quoteEditorSchema.safeParse({ ...validQuote, status: 'published', arabic_text: '   ' }).success).toBe(false)
+    expect(quoteEditorSchema.safeParse({ ...validQuote, status: 'draft', arabic_text: '   ' }).success).toBe(true)
   })
 
   it('enforces stable readable slugs', () => {

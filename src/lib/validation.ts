@@ -59,7 +59,8 @@ const nullableText = (max: number) => z.preprocess(
 export const quoteEditorSchema = z.object({
   id: z.uuid().nullable().optional(),
   slug: slugSchema,
-  arabic_text: z.string().trim().min(1, 'Arabic original is required.').max(20_000),
+  // Drafts may be saved before the Arabic is entered; it is required only to publish (as in the database rule).
+  arabic_text: z.string().trim().max(20_000),
   english_text: z.string().trim().min(1, 'English translation is required.').max(20_000),
   scholar_id: uuidSchema,
   source_id: z.union([z.uuid(), z.null()]),
@@ -78,6 +79,12 @@ export const quoteEditorSchema = z.object({
   admin_notes: nullableText(10_000),
   category_ids: z.array(z.uuid()).max(100),
   tag_ids: z.array(z.uuid()).max(100),
+  // The updated_at the editor loaded; a save is refused if someone else changed the quote since.
+  expected_updated_at: z.string().max(64).nullable().optional(),
+}).superRefine((value, ctx) => {
+  if (value.status === 'published' && !value.arabic_text) {
+    ctx.addIssue({ code: 'custom', path: ['arabic_text'], message: 'Add the Arabic original before publishing.' })
+  }
 })
 
 export type QuoteEditorInput = z.infer<typeof quoteEditorSchema>

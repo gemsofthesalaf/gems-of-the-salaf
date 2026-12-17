@@ -13,11 +13,11 @@ type EditorValue = Omit<QuoteEditorInput, 'id'> & { id?: string | null }
 type FieldErrors = NonNullable<ActionResult['fieldErrors']>
 type NullableTextKey = 'book' | 'volume' | 'page' | 'chapter' | 'edition' | 'external_reference' | 'admin_notes'
 
-export function QuoteEditor({ initial, options }: { initial?: Partial<EditorValue>; options: QuoteEditorOptions }) {
-  return <QuoteEditorForm key={initial?.id ?? 'new'} initial={initial} options={options} />
+export function QuoteEditor({ initial, options, version }: { initial?: Partial<EditorValue>; options: QuoteEditorOptions; version?: string | null }) {
+  return <QuoteEditorForm key={initial?.id ?? 'new'} initial={initial} options={options} version={version ?? null} />
 }
 
-function QuoteEditorForm({ initial, options }: { initial?: Partial<EditorValue>; options: QuoteEditorOptions }) {
+function QuoteEditorForm({ initial, options, version: loadedVersion }: { initial?: Partial<EditorValue>; options: QuoteEditorOptions; version: string | null }) {
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const inFlight = useRef(false)
@@ -25,7 +25,9 @@ function QuoteEditorForm({ initial, options }: { initial?: Partial<EditorValue>;
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [preview, setPreview] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
-  const [value, setValue] = useState<EditorValue>({
+  // The version of the record this editor started from, for detecting someone else's later save.
+  const [version, setVersion] = useState(loadedVersion)
+  const [value, setValue] = useState<EditorValue>(() => ({
     id: initial?.id ?? null,
     slug: initial?.slug ?? '',
     arabic_text: initial?.arabic_text ?? '',
@@ -44,7 +46,23 @@ function QuoteEditorForm({ initial, options }: { initial?: Partial<EditorValue>;
     admin_notes: initial?.admin_notes ?? null,
     category_ids: initial?.category_ids ?? [],
     tag_ids: initial?.tag_ids ?? [],
-  })
+  }))
+  const [savedSnapshot, setSavedSnapshot] = useState(() => JSON.stringify(value))
+  const dirty = JSON.stringify(value) !== savedSnapshot
+
+  // Warn before leaving with unsaved edits: closing or reloading the tab, or following a link in the admin.
+  useEffect(() => {
+    if (!dirty) return
+    const onBeforeUnload = (event: BeforeUnloadEvent) => { event.preventDefault() }
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement | null)?.closest('a[href]')
+      if (!link || link.getAttribute('target') === '_blank' || event.defaultPrevented) return
+      if (!window.confirm('You have unsaved changes. Leave this page and lose them?')) { event.preventDefault(); event.stopPropagation() }
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    document.addEventListener('click', onClick, true)
+    return () => { window.removeEventListener('beforeunload', onBeforeUnload); document.removeEventListener('click', onClick, true) }
+  }, [dirty])
 
   const scholar = useMemo(
     () => options.scholars.find((item) => item.id === value.scholar_id),
@@ -92,13 +110,15 @@ function QuoteEditorForm({ initial, options }: { initial?: Partial<EditorValue>;
     setFieldErrors({})
     startTransition(async () => {
       try {
-        const result = await saveQuoteAction(value)
+        const result = await saveQuoteAction({ ...value, expected_updated_at: value.id ? version : null })
         if (!result.ok) {
           setFieldErrors(result.fieldErrors ?? {})
           setMessage({ kind: 'error', text: result.message })
           return
         }
         setMessage({ kind: 'success', text: result.message })
+        setSavedSnapshot(JSON.stringify(!value.id && result.id ? { ...value, id: result.id } : value))
+        if (result.updatedAt) setVersion(result.updatedAt)
         if (!value.id && result.id) {
           setValue((current) => ({ ...current, id: result.id }))
           router.replace(`/admin/quotes/${result.id}/edit`)

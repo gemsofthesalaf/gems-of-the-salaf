@@ -10,7 +10,7 @@ export const options: QuoteEditorOptions = {
 export const quote: AdminQuoteListItem = {
   id: 'quote-1', slug: 'verified-quote', englishText: 'Verified quote.',
   arabicText: 'العلم نور', status: 'draft', featured: false,
-  updatedAt: '', publishedAt: null, scholarName: 'Scholar one',
+  updatedAt: '', publishedAt: null, scholarName: 'Scholar one', refNo: null,
 }
 export const rows = [
   { id: 'tag-1', name: 'Knowledge', slug: 'knowledge', is_archived: false },

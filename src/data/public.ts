@@ -690,3 +690,16 @@ export function searchDocToListItem(doc: SearchDoc): QuoteListItem {
     refNo: doc.ref,
   }
 }
+
+/** The current slug of a published saying that used to live at `oldSlug` (migration 008), or null. */
+export function resolveOldQuoteSlug(oldSlug: string): Promise<DataResult<string | null>> {
+  return withPublicClient(async (client) => {
+    const { data, error } = await client.rpc('resolve_old_quote_slug' as never, { p_slug: oldSlug } as never)
+    // A database without migration 008 simply has no history.
+    if (error) {
+      if (error.code === 'PGRST202' || error.code === '42883') return null
+      assertNoError(error)
+    }
+    return typeof data === 'string' && data ? data : null
+  })
+}

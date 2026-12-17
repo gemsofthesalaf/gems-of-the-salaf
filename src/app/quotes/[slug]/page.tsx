@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { ArrowLeft, ArrowRight, BookOpen, ExternalLink, Hash, Languages, Shuffle, Tags } from 'lucide-react'
 import { Monogram } from '@/components/brand/Monogram'
 import { getSearchIndex } from '@/data/search'
@@ -8,7 +8,7 @@ import { JsonLd } from '@/components/common/JsonLd'
 import { QuoteActions } from '@/components/quotes/QuoteActions'
 import { QuoteCard } from '@/components/quotes/QuoteCard'
 import { KeyboardPager } from '@/components/quotes/KeyboardPager'
-import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes } from '@/data/cached'
+import { getAdjacentQuotes, getQuoteBySlug, getRelatedQuotes, resolveOldQuoteSlug } from '@/data/cached'
 import { absoluteUrl, shareMetadata, truncateDescription } from '@/lib/site'
 import { slugSchema } from '@/lib/validation'
 import { formatRef } from '@/lib/quote-text'
@@ -47,7 +47,12 @@ export default async function QuoteDetailPage({ params }: Props) {
   const result = await getQuoteBySlug(parsed.data)
   // Throwing keeps the last good pre-built copy in place instead of caching an error page.
   if (!result.ok) throw new Error('Quote data unavailable')
-  if (!result.data) notFound()
+  if (!result.data) {
+    // A renamed saying: send old links to its current address.
+    const moved = await resolveOldQuoteSlug(parsed.data)
+    if (moved.ok && moved.data) permanentRedirect(`/quotes/${moved.data}`)
+    notFound()
+  }
   const quote = result.data
   const [related, adjacent] = await Promise.all([getRelatedQuotes(quote, 4), getAdjacentQuotes(quote)])
   const canonicalUrl = absoluteUrl(`/quotes/${quote.slug}`)

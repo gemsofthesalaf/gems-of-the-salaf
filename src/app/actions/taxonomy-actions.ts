@@ -22,6 +22,14 @@ function failure(error: { code?: string; message: string }): ActionResult {
   return { ok: false, message: 'The operation could not be completed. No changes were saved.' }
 }
 
+const TABLES = {
+  scholar: { table: 'scholars', nameColumn: 'english_name' },
+  source: { table: 'sources', nameColumn: 'title' },
+  category: { table: 'categories', nameColumn: 'name' },
+  translator: { table: 'translators', nameColumn: 'name' },
+  tag: { table: 'tags', nameColumn: 'name' },
+} as const
+
 export async function saveTaxonomyAction(kindInput: unknown, input: unknown): Promise<ActionResult> {
   const admin = await requireAdmin()
   const kindResult = taxonomyKindSchema.safeParse(kindInput)
@@ -29,7 +37,29 @@ export async function saveTaxonomyAction(kindInput: unknown, input: unknown): Pr
   const kind = kindResult.data
   const parsed = schemas[kind].safeParse(input)
   if (!parsed.success) return { ok: false, message: 'Review the required fields.', fieldErrors: parsed.error.flatten().fieldErrors }
-  const { data, error } = await createAdminClient().rpc('admin_save_taxonomy', {
+  const client = createAdminClient()
+  const record = parsed.data as { id?: string | null; is_archived?: boolean } & Record<string, unknown>
+  const { table, nameColumn } = TABLES[kind]
+  const name = String(record[nameColumn] ?? '').trim()
+
+  // Two records with the same name look identical in the quote editor, so duplicates are refused.
+  if (name) {
+    let same = client.from(table as 'tags').select('id').ilike(nameColumn as 'name', name.replace(/[\\%_]/g, '\\$&')).limit(1)
+    if (record.id) same = same.neq('id', record.id)
+    const { data: duplicates, error: duplicateError } = await same
+    if (duplicateError) return { ok: false, message: 'The record could not be checked. Try again.' }
+    if (duplicates?.length) return { ok: false, message: `A ${label(kind).toLowerCase()} named "${name}" already exists.`, fieldErrors: { [nameColumn]: ['This name is already used.'] } }
+  }
+
+  // Archiving a topic or tag that published quotes use would silently drop it from them and block their saves.
+  if (record.id && record.is_archived && (kind === 'category' || kind === 'tag')) {
+    const link = kind === 'category' ? { table: 'quote_categories', column: 'category_id' } : { table: 'quote_tags', column: 'tag_id' }
+    const { count, error: useError } = await client.from(link.table as 'quote_tags').select('quote_id, quotes!inner(status)', { count: 'exact', head: true }).eq(link.column as 'tag_id', record.id).eq('quotes.status', 'published')
+    if (useError) return { ok: false, message: 'The record could not be checked. Try again.' }
+    if (count) return { ok: false, message: `${count} published ${count === 1 ? 'quote uses' : 'quotes use'} this ${label(kind).toLowerCase()}. Remove it from them first, or merge it into another.` }
+  }
+
+  const { data, error } = await client.rpc('admin_save_taxonomy', {
     p_kind: kind, p_id: parsed.data.id ?? null, p_value: parsed.data as Json, p_actor_admin_id: admin.id,
   })
   if (error) return failure(error)

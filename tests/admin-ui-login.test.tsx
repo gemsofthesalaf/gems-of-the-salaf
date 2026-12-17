@@ -37,7 +37,7 @@ describe('admin login recovery', () => {
   ])('does not navigate on an unsuccessful sign-in result (%j)', async (result) => {
     vi.mocked(signIn).mockResolvedValue(result)
     fireEvent.submit(setup())
-    expect((await screen.findByRole('alert')).textContent).toContain('not authorized')
+    expect((await screen.findByRole('alert')).textContent).toContain('too many attempts')
     expect(replace).not.toHaveBeenCalled()
     expect(refresh).not.toHaveBeenCalled()
   })

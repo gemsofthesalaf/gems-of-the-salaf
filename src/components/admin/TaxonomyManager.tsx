@@ -133,7 +133,12 @@ function TagMerge({ rows, pending, onMerge }: { rows: Row[]; pending: boolean; o
   return <section className="admin-card tag-merge">
     <div><h2>Merge duplicate tags</h2><p>Moves quote relationships to the target tag, then removes the source tag.</p></div>
     <select className="field-control" aria-label="Source tag" disabled={pending} value={source} onChange={(e) => setSource(e.target.value)}><option value="">Source tag</option>{rows.map((row) => <option key={String(row.id)} value={String(row.id)}>{String(row.name)}</option>)}</select>
-    <select className="field-control" aria-label="Target tag" disabled={pending} value={target} onChange={(e) => setTarget(e.target.value)}><option value="">Target tag</option>{rows.map((row) => <option key={String(row.id)} value={String(row.id)}>{String(row.name)}</option>)}</select>
-    <button className="button button-secondary" type="button" disabled={pending || !valid} onClick={() => { if (!pending && valid) onMerge(source, target) }}>Merge tags</button>
+    <select className="field-control" aria-label="Target tag" disabled={pending} value={target} onChange={(e) => setTarget(e.target.value)}><option value="">Target tag</option>{rows.filter((row) => !row.is_archived).map((row) => <option key={String(row.id)} value={String(row.id)}>{String(row.name)}</option>)}</select>
+    <button className="button button-secondary" type="button" disabled={pending || !valid} onClick={() => {
+      if (pending || !valid) return
+      const name = (id: string) => String(rows.find((row) => String(row.id) === id)?.name ?? '')
+      // Merging deletes the source tag and cannot be undone, so it is confirmed first.
+      if (window.confirm(`Merge "${name(source)}" into "${name(target)}"? Every quote tagged "${name(source)}" will be tagged "${name(target)}" instead, and "${name(source)}" will be deleted. This cannot be undone.`)) onMerge(source, target)
+    }}>Merge tags</button>
   </section>
 }

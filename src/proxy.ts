@@ -14,6 +14,8 @@ export async function proxy(request: NextRequest) {
     if (!token || token.role !== 'admin') {
       const url = request.nextUrl.clone()
       url.pathname = '/admin/login'
+      // Return to the requested admin page after signing in.
+      url.search = `?next=${encodeURIComponent(pathname + request.nextUrl.search)}`
       return NextResponse.redirect(url)
     }
   }

@@ -86,8 +86,18 @@ describe('admin taxonomy forms', () => {
     expect(screen.getByRole('button', { name: 'Archive Knowledge' }).matches(':disabled')).toBe(false)
   })
 
+  it('asks before merging, and does nothing if the editor cancels', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+    setup(); selectMerge()
+    fireEvent.click(screen.getByRole('button', { name: 'Merge tags' }))
+    expect(confirm).toHaveBeenCalled()
+    expect(mergeTagsAction).not.toHaveBeenCalled()
+    confirm.mockRestore()
+  })
+
   it('retains merge selections after failure and clears them on successful merge before refresh', async () => {
     vi.mocked(mergeTagsAction).mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ ok: true, message: 'Merged.' })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     setup(); selectMerge()
     fireEvent.click(screen.getByRole('button', { name: 'Merge tags' }))
     await screen.findByRole('alert')

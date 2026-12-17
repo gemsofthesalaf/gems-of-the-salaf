@@ -11,6 +11,8 @@ export type ActionResult = {
   ok: boolean
   message: string
   id?: string
+  updatedAt?: string
+  conflict?: boolean
   fieldErrors?: Record<string, string[] | undefined>
 }
 
@@ -23,6 +25,14 @@ export async function saveQuoteAction(input: unknown): Promise<ActionResult> {
 
   const value = parsed.data
   const client = createAdminClient()
+  if (value.id && value.expected_updated_at) {
+    const { data: current, error: currentError } = await client.from('quotes').select('updated_at').eq('id', value.id).maybeSingle()
+    if (currentError) return { ok: false, message: 'The quote could not be saved. No success was recorded.' }
+    if (!current) return { ok: false, message: 'This quote no longer exists. It may have been deleted.' }
+    if (new Date(current.updated_at).getTime() !== new Date(value.expected_updated_at).getTime()) {
+      return { ok: false, conflict: true, message: 'Someone else changed this quote after you opened it. Copy your changes somewhere safe, then reload the page to see their version.' }
+    }
+  }
   const [scholar, source, translator, categories, tags] = await Promise.all([
     client.from('scholars').select('id,is_archived').eq('id', value.scholar_id).maybeSingle(),
     value.source_id
@@ -60,7 +70,7 @@ export async function saveQuoteAction(input: unknown): Promise<ActionResult> {
   const { data, error } = await client.rpc('admin_save_quote', {
     p_id: value.id ?? null,
     p_slug: value.slug,
-    p_arabic_text: value.arabic_text,
+    p_arabic_text: value.arabic_text || null,
     p_english_text: value.english_text,
     p_scholar_id: value.scholar_id,
     p_source_id: value.source_id,
@@ -92,7 +102,8 @@ export async function saveQuoteAction(input: unknown): Promise<ActionResult> {
   }
 
   revalidateQuotePaths(value.slug)
-  return { ok: true, message: value.status === 'draft' ? 'Draft saved.' : value.status === 'published' ? 'Quote published.' : 'Quote archived.', id: data }
+  const { data: saved } = await client.from('quotes').select('updated_at').eq('id', data).maybeSingle()
+  return { ok: true, message: value.status === 'draft' ? 'Draft saved.' : value.status === 'published' ? 'Quote published.' : 'Quote archived.', id: data, updatedAt: saved?.updated_at }
 }
 
 const stateSchema = z.object({
@@ -112,7 +123,12 @@ export async function setQuoteStateAction(input: unknown): Promise<ActionResult>
     p_featured: parsed.data.featured ?? null,
     p_actor_admin_id: admin.id,
   })
-  if (saveError) return { ok: false, message: 'The quote state could not be changed.' }
+  if (saveError) {
+    if (/arabic/i.test(`${saveError.message} ${saveError.details ?? ''}`) || saveError.code === '23514') {
+      return { ok: false, message: 'Add the Arabic original before publishing. Open the quote with Edit to add it.' }
+    }
+    return { ok: false, message: 'The quote state could not be changed.' }
+  }
   revalidateQuotePaths()
   return { ok: true, message: parsed.data.featured !== undefined ? (parsed.data.featured ? 'Quote featured.' : 'Quote removed from featured items.') : `Quote moved to ${parsed.data.status}.` }
 }
