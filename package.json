@@ -15,7 +15,11 @@
     "harness:shots": "node scripts/harness-shots.mjs",
     "harness:check": "node scripts/harness-interact.mjs",
     "harness:mobile": "node scripts/harness-mobile.mjs",
-    "harness:views": "node scripts/harness-views.mjs"
+    "harness:views": "node scripts/harness-views.mjs",
+    "harness:all": "node scripts/harness-all.mjs",
+    "harness:security": "node scripts/harness-security.mjs",
+    "harness:crawl": "node scripts/harness-crawl.mjs",
+    "harness:db-permissions": "node scripts/harness-db-permissions.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.23",

@@ -25,8 +25,13 @@ export default function AdminLoginPage() {
         return
       }
       const next = new URLSearchParams(window.location.search).get('next') ?? ''
-      // Only same-site admin paths, never another site.
-      router.replace(/^\/admin(\/[\w\-/?=&%.]*)?$/.test(next) && !next.startsWith('//') ? next : '/admin')
+      // Only same-site admin paths, never another site; resolved first so "/admin/../x" cannot climb out.
+      let target = '/admin'
+      try {
+        const u = new URL(next, window.location.origin)
+        if (/^\/admin(\/[\w\-/?=&%.]*)?$/.test(next) && u.origin === window.location.origin && (u.pathname === '/admin' || u.pathname.startsWith('/admin/'))) target = u.pathname + u.search
+      } catch { /* malformed: use /admin */ }
+      router.replace(target)
       router.refresh()
     } catch {
       setError('Sign-in could not be completed. Check your connection and try again.')

@@ -93,4 +93,4 @@ for (const [label, width, height, touch] of SIZES) {
 }
 await b.close()
 console.log(summary.join('\n'))
-console.log(`\n${total} page views, ${total - bad} clean, ${bad} with issues`)
+console.log(`\n${total} page views, ${total - bad} clean, ${bad} with issues`); process.exitCode = bad ? 1 : 0

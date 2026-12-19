@@ -351,7 +351,7 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .skeleton-list { display:grid; gap:1rem; margin-top:2rem; }.skeleton-card { height:160px; }
 
 /* Admin */
-.admin-shell { min-height:100vh; background:var(--background); }
+.admin-shell { min-height:100vh; background:var(--background); color:var(--ink); } /* admin is always light: its own text colour, not the page's */
 .admin-header { min-height:66px; padding:.65rem max(1rem,calc((100vw - 1400px)/2)); display:flex; align-items:center; gap:1rem; border-bottom:1px solid var(--border); background:var(--card); position:sticky; top:0; z-index:90; }
 .admin-brand { display:flex; align-items:center; gap:.5rem; font-family:var(--font-serif); font-weight:800; white-space:nowrap; }
 .admin-brand svg { color:var(--primary); width:1.2rem; }
@@ -619,7 +619,7 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .v4-wrap { width:min(1200px,calc(100% - 48px)); margin:0 auto; }
 
 /* Header over the night sky (home, before scrolling) */
-.site-header.is-over-night { background:var(--night, #13213f); border-bottom-color:transparent; backdrop-filter:none; }
+.site-header.is-over-night { background:var(--night, #13213f); border-bottom-color:rgba(233,214,168,.12); backdrop-filter:none; }
 .site-header.is-over-night .brand-link { color:#d9b66b; }
 .site-header.is-over-night .brand-arabic { color:#f4f6fa; }
 .site-header.is-over-night .brand-english { color:#8d97ab; }
@@ -630,14 +630,14 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 .site-header { transition:background-color .3s ease, border-color .3s ease; }
 
 /* 1. Hero */
-.v4-hero { position:relative; isolation:isolate; padding:96px 0 184px; color:#f4f6fa; text-align:center;
+.v4-hero { position:relative; isolation:isolate; padding:48px 0 128px; color:#f4f6fa; text-align:center;
   /* Midnight blue, flat: no glow. */
   background:#13213f; }
 .v4-hero-inner { position:relative; z-index:1; width:min(720px,calc(100% - 48px)); margin:0 auto; }
-.v4-title { margin:0; display:flex; flex-direction:column; align-items:center; gap:8px; letter-spacing:0; }
-.v4-title-ar { font-family:var(--font-ruqaa),var(--font-naskh),serif; font-weight:700; font-size:128px; line-height:1.15; color:#e9d6a8; }
-.v4-title-en { font-family:var(--font-display),Georgia,serif; font-weight:300; font-size:72px; line-height:1.05; letter-spacing:-.02em; color:#f4f6fa; font-variation-settings:'opsz' 144, 'SOFT' 50; }
-.v4-lede { max-width:34rem; margin:24px auto 40px; font-size:calc(20px * var(--text-scale)); line-height:1.55; color:#aeb7c9; }
+.v4-title { margin:0; display:flex; flex-direction:column; align-items:center; gap:2px; letter-spacing:0; }
+.v4-title-ar { font-family:var(--font-ruqaa),var(--font-naskh),serif; font-weight:700; font-size:92px; line-height:1.15; color:#e9d6a8; }
+.v4-title-en { font-family:var(--font-display),Georgia,serif; font-weight:300; font-size:50px; line-height:1.05; letter-spacing:-.02em; color:#f4f6fa; font-variation-settings:'opsz' 144, 'SOFT' 50; }
+.v4-lede { max-width:34rem; margin:16px auto 28px; font-size:calc(18px * var(--text-scale)); line-height:1.55; color:#aeb7c9; }
 .v4-search-wrap { max-width:640px; margin:0 auto; }
 .v4-search { position:relative; display:flex; align-items:center; }
 .v4-search svg { position:absolute; left:24px; width:22px; height:22px; color:#5d6576; pointer-events:none; }
@@ -949,11 +949,12 @@ kbd { padding:.05rem .4rem; border:1px solid var(--rule-strong); border-radius:4
 /* ---------- Sweep fixes (all sizes, all overlays) ---------- */
 /* Menus flip upward when there is no room below */
 .menu.menu-up { top:auto; bottom:100%; margin-top:0; margin-bottom:.4rem; }
-/* Home name sizes fluidly so it never wraps (61px on a 320px phone, up to 128px) */
-.v4-title-ar { font-size:clamp(56px,19vw,128px); white-space:nowrap; }
-.v4-title-en { font-size:clamp(34px,10.5vw,72px); }
+/* Home name sizes fluidly so it never wraps (61px on a 320px phone, up to 92px): big enough to lead,
+   small enough that the featured saying starts on the first screen of a laptop. */
+.v4-title-ar { font-size:clamp(56px,19vw,92px); white-space:nowrap; }
+.v4-title-en { font-size:clamp(34px,10.5vw,50px); }
 /* The arch keeps one proportion on every screen (no spike on tablets) */
-.arch-edge { width:max(100%,1280px); left:50%; right:auto; transform:translateX(-50%); height:clamp(64px,8.4vw,120px); }
+.arch-edge { width:max(100%,1280px); left:50%; right:auto; transform:translateX(-50%); height:clamp(64px,8.4vw,88px); }
 /* Entity details as a quiet text line, not button-like boxes */
 .entity-meta-row .chip { min-height:0; padding:0; border:0; background:none; color:var(--slate)!important; font-size:calc(15px * var(--text-scale)); }
 .entity-meta-row .chip:not(:last-child)::after { content:'·'; margin-left:10px; color:var(--rule-strong); }
@@ -1045,4 +1046,13 @@ a.v4-phone:focus-visible { outline:3px solid var(--navy); outline-offset:6px; }
 @media (max-width:760px) {
   .citation, .quote-byline { line-height:2.7; }
   .citation a, .quote-byline a { padding-block:.7rem; }
+}
+
+/* Header on desktop: name left, navigation centred, search and reading settings right. A grid (not
+   absolute centring) so the nav can never run into the name, even with Larger text. */
+@media (min-width:961px) {
+  .site-header-inner { display:grid; grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr); }
+  .site-header-inner > .brand-link { grid-column:1; justify-self:start; }
+  .site-header-inner > .desktop-nav { grid-column:2; }
+  .site-header-inner > .header-actions { grid-column:3; justify-self:end; margin-left:0; }
 }

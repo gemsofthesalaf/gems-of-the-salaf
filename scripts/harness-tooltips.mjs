@@ -7,7 +7,7 @@ let pass = 0, fail = 0
 const out = (ok, name, extra = '') => { if (ok) pass++; else fail++; if (!ok || process.env.VERBOSE) console.log(`${ok ? 'PASS' : 'FAIL'}  ${name} ${extra}`) }
 const b = await chromium.launch({ executablePath: exe })
 const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', reducedMotion: 'reduce' })
-const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message))
+const page = await ctx.newPage(); await page.addInitScript(() => { window.__log = []; for (const t of ['pointerover', 'pointerout', 'focusout', 'focusin', 'pointerdown']) document.addEventListener(t, (e) => window.__log.push(`${Math.round(performance.now())} ${t} ${e.target?.getAttribute?.('aria-label') || e.target?.tagName}`), true); window.addEventListener('scroll', (e) => window.__log.push(`${Math.round(performance.now())} scroll ${e.target?.className || e.target?.nodeName}`), true) }); const errors = []; page.on('pageerror', (e) => errors.push(e.message))
 const missing = new Set()
 const checkPage = async (path, opener) => {
   await page.goto(base + path, { waitUntil: 'load' }); await page.waitForTimeout(400)
@@ -18,13 +18,19 @@ const checkPage = async (path, opener) => {
     if (!(await el.isVisible()) || await el.isDisabled().catch(() => false)) continue
     const want = await el.getAttribute('data-tip'); if (!want) continue
     if ((await el.getAttribute('aria-expanded')) === 'true') continue // its menu is already open: no hint by design
+    await el.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(250) // let scrolling (which hides hints) settle
     // Covered by an open menu or dialog: the mouse cannot reach it, so there is nothing to show.
-    if (await el.evaluate((e) => { const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && !e.contains(top) && !!top.closest('[role="menu"], [role="dialog"], .admin-action-menu') })) continue
-    await el.scrollIntoViewIfNeeded().catch(() => {}); await page.mouse.move(1, 1); await page.waitForTimeout(60)
+    if (await el.evaluate((e) => { const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && !e.contains(top) && !!top.closest('[role="menu"], [role="dialog"], .action-menu') })) continue
+    await page.mouse.move(1, 1); await page.waitForTimeout(60)
     await el.hover({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(450)
     const tip = await page.evaluate(() => { const t = document.getElementById('site-tooltip'); if (!t || t.hidden) return null; const r = t.getBoundingClientRect(); return { text: t.textContent, r: { l: r.left, t: r.top, rr: r.right, b: r.bottom } } })
     const label = `${path}: "${want}"`
-    if (!tip) { out(false, `${label} shows on hover`); continue }
+    if (!tip) {
+      // The open menu may have moved over it while we hovered: then the mouse never reached it.
+      if (await el.evaluate((e) => { const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!top && !e.contains(top) && !!top.closest('[role="menu"], [role="dialog"], .action-menu') })) continue
+      const why = await el.evaluate((e) => { const r = e.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return `y=${Math.round(r.top)} under=${top ? top.tagName + '.' + top.className : 'none'} expanded=${e.getAttribute('aria-expanded')} menus=${document.querySelectorAll('.action-menu').length} hovered=${document.querySelectorAll(':hover').length ? [...document.querySelectorAll(':hover')].pop().tagName : ''} now=${Math.round(performance.now())} log=${(window.__log || []).slice(-10).join(' | ')}` })
+      out(false, `${label} shows on hover`, why); continue
+    }
     out(tip.text === want, `${label} shows the right text`, tip.text)
     out(tip.r.l >= 0 && tip.r.t >= 0 && tip.r.rr <= 1280 && tip.r.b <= 800, `${label} fully on screen`, JSON.stringify(tip.r))
     await page.mouse.move(2, 790); await page.waitForTimeout(120)
@@ -66,4 +72,4 @@ await touch.close()
 console.log(`\nhints checked: ${total}`)
 if (missing.size) console.log(`controls without a hint:\n  ${[...missing].join('\n  ')}`)
 out(errors.length === 0, 'no script errors', errors.join(' | '))
-await b.close(); console.log(`${pass} passed, ${fail} failed`)
+await b.close(); console.log(`${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0

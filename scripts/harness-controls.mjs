@@ -51,4 +51,4 @@ for (const [device, vp, phone] of [['desktop', { width: 1280, height: 900 }, fal
   out(errors.length === 0, `${device}: no script errors`, errors.join(' | '))
   await ctx.close()
 }
-await b.close(); console.log(`\n${pass} passed, ${fail} failed`)
+await b.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0

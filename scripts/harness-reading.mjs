@@ -139,4 +139,4 @@ for (const [device, width, height, phone] of DEVICES) {
   await ctx.close()
 }
 await b.close()
-console.log(`\n${pass} passed, ${fail} failed`)
+console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0

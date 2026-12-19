@@ -7,8 +7,23 @@ import { getServerSecret } from '@/lib/auth-secret'
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
+  const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
+
+  // Admin changes (server actions are POSTs) must come from this site. Next.js already compares Origin with
+  // Host; this also refuses requests the browser marks as cross-site, and mismatched Origins, up front.
+  if (isAdmin && !['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    const site = request.headers.get('sec-fetch-site')
+    const origin = request.headers.get('origin')
+    const host = request.headers.get('x-forwarded-host') ?? request.headers.get('host')
+    let originHost: string | null = null
+    try { originHost = origin ? new URL(origin).host : null } catch { originHost = 'invalid' }
+    if (site === 'cross-site' || (originHost !== null && originHost !== host)) {
+      return new NextResponse('Cross-site request refused', { status: 403 })
+    }
+  }
+
   // Protect admin routes
-  if ((pathname === '/admin' || pathname.startsWith('/admin/')) && pathname !== '/admin/login') {
+  if (isAdmin && pathname !== '/admin/login') {
     const token = await getToken({ req: request, secret: getServerSecret('NEXTAUTH_SECRET'), cookieName: sessionCookie().name })
     
     if (!token || token.role !== 'admin') {

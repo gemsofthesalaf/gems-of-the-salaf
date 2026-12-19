@@ -121,3 +121,6 @@ writeFileSync(`${out}/report.json`, JSON.stringify(report, null, 2))
 for (const r of report) {
   console.log(`${r.device.padEnd(18)} ${r.route.padEnd(22).slice(0, 22)} ${String(r.status).padEnd(3)} ${String(r.ms).padStart(5)}ms ${r.vw}x${r.vh} hscroll=${r.hScroll} header=${r.headerPx} firstTop=${r.firstContentTop} screens=${r.pageHeightScreens} smallTap=${r.smallTargetCount} tinyText=${r.tinyTextCount} offscreen=${r.offscreenCount}${r.tabBarCoversContent ? ' TABBAR-COVERS' : ''}${r.errors.length ? ' ERR ' + r.errors.join('|') : ''}`)
 }
+const problems = report.filter((r) => r.status >= 400 || r.hScroll || r.smallTargetCount || r.tinyTextCount || r.offscreenCount || r.tabBarCoversContent || r.errors.length)
+console.log(`\n${report.length} phone views, ${report.length - problems.length} clean, ${problems.length} with problems`)
+process.exitCode = problems.length ? 1 : 0

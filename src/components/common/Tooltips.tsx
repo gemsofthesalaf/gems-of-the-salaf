@@ -31,6 +31,8 @@ export function Tooltips() {
       const text = el.dataset.tip
       // Nothing to add when the hint would only repeat what an open menu or dialog already shows.
       if (!text || el.getAttribute('aria-expanded') === 'true') return hide()
+      // A pending hint only appears if the mouse is still on the control (or it has keyboard focus).
+      if (!el.matches(':hover') && !el.matches(':focus-visible')) return hide()
       target = el
       tip.textContent = text
       tip.hidden = false
@@ -61,6 +63,9 @@ export function Tooltips() {
       if (el && el.matches(':focus-visible')) show(el)
     }
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') hide() }
+    // Scrolling moves the page under a shown hint, so hide it; a hint still waiting to appear is kept
+    // (show() checks the mouse is still on the control), so a small scroll does not swallow it.
+    const onScroll = () => { if (target) hide() }
 
     document.addEventListener('pointerover', onOver)
     document.addEventListener('pointerout', onOut)
@@ -68,7 +73,7 @@ export function Tooltips() {
     document.addEventListener('focusout', hide)
     document.addEventListener('pointerdown', hide, true)
     document.addEventListener('keydown', onKey)
-    window.addEventListener('scroll', hide, { passive: true, capture: true })
+    window.addEventListener('scroll', onScroll, { passive: true, capture: true })
     window.addEventListener('resize', hide)
     return () => {
       hide()
@@ -78,7 +83,7 @@ export function Tooltips() {
       document.removeEventListener('focusout', hide)
       document.removeEventListener('pointerdown', hide, true)
       document.removeEventListener('keydown', onKey)
-      window.removeEventListener('scroll', hide, { capture: true })
+      window.removeEventListener('scroll', onScroll, { capture: true })
       window.removeEventListener('resize', hide)
       tip.remove()
     }
